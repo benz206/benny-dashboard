@@ -1,0 +1,167 @@
+import "server-only";
+
+import { auth } from "@/lib/auth";
+import type { components } from "@/lib/api-schema";
+
+/**
+ * Server-only Backend-for-Frontend client for the benny-rs control-plane API.
+ *
+ * The bearer token (`BENNY_API_TOKEN`) is a server secret and is injected here,
+ * never exposed to the browser. The acting user's Discord id is read from the
+ * Auth.js session and forwarded as `X-Actor-Id`. Browser code must reach this
+ * module only indirectly, through server actions / route handlers.
+ *
+ * The `import "server-only"` above turns any accidental client import into a
+ * build error.
+ */
+
+type Schemas = components["schemas"];
+
+export type {
+  Stats,
+  GuildList,
+  GuildOverview,
+  PrefixesBody,
+  MessageConfig,
+  LoggingConfig,
+  SentinelConfig,
+  Thresholds,
+  DecancerConfig,
+  RolesConfig,
+  ModerationConfig,
+  TagResponse,
+  TagList,
+  CreateTag,
+  PatchTag,
+  Case,
+  CasesResponse,
+  Mute,
+  MutesResponse,
+} from "@/lib/api-schema-types";
+
+export class BennyApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "BennyApiError";
+  }
+}
+
+async function actorId(): Promise<string> {
+  const session = await auth();
+  const id = session?.user?.id;
+  if (!id) throw new BennyApiError(401, "Not signed in.");
+  return id;
+}
+
+interface RequestOptions {
+  method?: "GET" | "PUT" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  query?: Record<string, string | number | undefined>;
+}
+
+async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const base = process.env.BENNY_API_BASE_URL;
+  const token = process.env.BENNY_API_TOKEN;
+  if (!base || !token) {
+    throw new BennyApiError(
+      500,
+      "Dashboard API is not configured (set BENNY_API_BASE_URL and BENNY_API_TOKEN).",
+    );
+  }
+
+  const url = new URL(`${base.replace(/\/$/, "")}${path}`);
+  if (opts.query) {
+    for (const [key, value] of Object.entries(opts.query)) {
+      if (value !== undefined) url.searchParams.set(key, String(value));
+    }
+  }
+
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    "X-Actor-Id": await actorId(),
+    Accept: "application/json",
+  };
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+
+  const res = await fetch(url, {
+    method: opts.method ?? "GET",
+    headers,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    cache: "no-store",
+  });
+
+  if (res.status === 204) return undefined as T;
+
+  const text = await res.text();
+  const data: unknown = text ? JSON.parse(text) : undefined;
+
+  if (!res.ok) {
+    const message =
+      data && typeof data === "object" && "error" in data
+        ? String((data as { error: unknown }).error)
+        : res.statusText || "Request failed.";
+    throw new BennyApiError(res.status, message);
+  }
+
+  return data as T;
+}
+
+const g = (gid: string) => `/guilds/${encodeURIComponent(gid)}`;
+
+export const api = {
+  // meta + guilds
+  stats: () => request<Schemas["Stats"]>("/stats"),
+  guildIds: () => request<Schemas["GuildList"]>("/guilds"),
+  overview: (gid: string) => request<Schemas["GuildOverview"]>(g(gid)),
+
+  // config — read + replace
+  getPrefixes: (gid: string) => request<Schemas["PrefixesBody"]>(`${g(gid)}/prefixes`),
+  putPrefixes: (gid: string, body: Schemas["PrefixesBody"]) =>
+    request<Schemas["PrefixesBody"]>(`${g(gid)}/prefixes`, { method: "PUT", body }),
+
+  getWelcome: (gid: string) => request<Schemas["MessageConfig"]>(`${g(gid)}/welcome`),
+  putWelcome: (gid: string, body: Schemas["MessageConfig"]) =>
+    request<Schemas["MessageConfig"]>(`${g(gid)}/welcome`, { method: "PUT", body }),
+
+  getGoodbye: (gid: string) => request<Schemas["MessageConfig"]>(`${g(gid)}/goodbye`),
+  putGoodbye: (gid: string, body: Schemas["MessageConfig"]) =>
+    request<Schemas["MessageConfig"]>(`${g(gid)}/goodbye`, { method: "PUT", body }),
+
+  getLogging: (gid: string) => request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`),
+  putLogging: (gid: string, body: Schemas["LoggingConfig"]) =>
+    request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`, { method: "PUT", body }),
+
+  getSentinel: (gid: string) => request<Schemas["SentinelConfig"]>(`${g(gid)}/sentinel`),
+  putSentinel: (gid: string, body: Schemas["SentinelConfig"]) =>
+    request<Schemas["SentinelConfig"]>(`${g(gid)}/sentinel`, { method: "PUT", body }),
+
+  getRoles: (gid: string) => request<Schemas["RolesConfig"]>(`${g(gid)}/roles`),
+  putRoles: (gid: string, body: Schemas["RolesConfig"]) =>
+    request<Schemas["RolesConfig"]>(`${g(gid)}/roles`, { method: "PUT", body }),
+
+  getModeration: (gid: string) => request<Schemas["ModerationConfig"]>(`${g(gid)}/moderation`),
+  putModeration: (gid: string, body: Schemas["ModerationConfig"]) =>
+    request<Schemas["ModerationConfig"]>(`${g(gid)}/moderation`, { method: "PUT", body }),
+
+  // tags — CRUD
+  listTags: (gid: string) => request<Schemas["TagList"]>(`${g(gid)}/tags`),
+  createTag: (gid: string, body: Schemas["CreateTag"]) =>
+    request<Schemas["TagResponse"]>(`${g(gid)}/tags`, { method: "POST", body }),
+  getTag: (gid: string, name: string) =>
+    request<Schemas["TagResponse"]>(`${g(gid)}/tags/${encodeURIComponent(name)}`),
+  patchTag: (gid: string, name: string, body: Schemas["PatchTag"]) =>
+    request<Schemas["TagResponse"]>(`${g(gid)}/tags/${encodeURIComponent(name)}`, {
+      method: "PATCH",
+      body,
+    }),
+  deleteTag: (gid: string, name: string) =>
+    request<void>(`${g(gid)}/tags/${encodeURIComponent(name)}`, { method: "DELETE" }),
+
+  // moderation — read only
+  cases: (gid: string, limit = 25, offset = 0) =>
+    request<Schemas["CasesResponse"]>(`${g(gid)}/cases`, { query: { limit, offset } }),
+  mutes: (gid: string) => request<Schemas["MutesResponse"]>(`${g(gid)}/mutes`),
+};
