@@ -1,0 +1,157 @@
+# benny // control plane
+
+The web dashboard for the [benny-rs](https://github.com/) Discord bot — a calm,
+fast console for configuring prefixes, moderation, the Sentinel filter, welcome
+flows, tags and more, per server.
+
+Built with **Next.js 16** (App Router / React Server Components), **TypeScript**,
+**Tailwind CSS v4**, **Auth.js v5** (Discord), and types generated from the bot's
+OpenAPI spec with **openapi-typescript**.
+
+---
+
+## How it talks to the bot (read this first)
+
+The dashboard never lets the browser touch the bot directly. It uses a
+**backend-for-frontend (BFF)** pattern:
+
+```
+browser  ──▶  dashboard server (this app)  ──▶  benny /api/v1  ──▶  SQLite + caches
+              · holds BENNY_API_TOKEN
+              · forwards the user's Discord id as X-Actor-Id
+```
+
+- `BENNY_API_TOKEN` is a **server-only secret**. It is read solely in
+  [`lib/api.ts`](./lib/api.ts), which is marked `import "server-only"`. It is
+  never prefixed `NEXT_PUBLIC_` and never reaches a client component.
+- Every bot request carries `Authorization: Bearer <BENNY_API_TOKEN>` and
+  `X-Actor-Id: <signed-in user's Discord id>`.
+- Browser code reaches the bot only through **server actions** (`actions.ts`
+  files) and server components, which wrap `lib/api.ts`.
+
+Authorization is enforced in three places:
+
+1. `middleware.ts` gates `/dashboard/**` to authenticated sessions.
+2. `lib/guards.ts` re-checks the `MANAGE_GUILD` permission (bit `0x20`) for the
+   target guild in every per-guild page and mutation.
+3. The bot's API is the final enforcer of every limit and permission.
+
+---
+
+## Local development
+
+### Prerequisites
+
+- Node 20+ and `pnpm`.
+- A running **benny-rs** instance with `dashboard_api_token` set in its
+  `config.json` (otherwise `/api/v1/*` returns `404`). See the bot's
+  `docs/dashboard-api.md`.
+- A **Discord application** for OAuth (below).
+
+### 1. Discord OAuth application
+
+In the [Discord Developer Portal](https://discord.com/developers/applications) →
+your app → **OAuth2**:
+
+- **Redirect URIs** (add both):
+  - `http://localhost:3000/api/auth/callback/discord` (local dev)
+  - `https://your-dashboard-domain.com/api/auth/callback/discord` (prod)
+- **Scopes used by the dashboard:** `identify guilds`.
+- Copy the **Client ID** and **Client Secret** into the env vars below.
+
+### 2. Environment
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable                        | Where it's used        | Purpose                                                                 |
+| ------------------------------- | ---------------------- | ----------------------------------------------------------------------- |
+| `AUTH_DISCORD_ID`               | server                 | Discord OAuth client id                                                  |
+| `AUTH_DISCORD_SECRET`           | server                 | Discord OAuth client secret                                             |
+| `AUTH_SECRET`                   | server                 | Session encryption secret — `openssl rand -hex 32`                      |
+| `BENNY_API_BASE_URL`            | server                 | Bot API base **including `/api/v1`**, e.g. `http://127.0.0.1:8080/api/v1` |
+| `BENNY_API_TOKEN`               | server (**secret**)    | The bot's `dashboard_api_token`. Never exposed to the browser.          |
+| `NEXT_PUBLIC_DISCORD_CLIENT_ID` | browser (public)       | Bot application id, used only to build "invite bot" links               |
+
+### 3. Run
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open <http://localhost:3000>. Sign in with Discord, then pick a server you
+manage.
+
+---
+
+## Scripts
+
+| Command          | Description                                              |
+| ---------------- | ------------------------------------------------------- |
+| `pnpm dev`       | Start the dev server (Turbopack)                        |
+| `pnpm build`     | Production build                                        |
+| `pnpm start`     | Serve the production build                              |
+| `pnpm lint`      | ESLint                                                  |
+| `pnpm typecheck` | `tsc --noEmit`                                          |
+| `pnpm gen:api`   | Regenerate API types from `openapi/benny-api.yaml`      |
+
+### Regenerating API types
+
+The bot's contract is vendored at [`openapi/benny-api.yaml`](./openapi/benny-api.yaml)
+and types are generated into [`lib/api-schema.ts`](./lib/api-schema.ts). When the
+bot's spec changes, copy the new `openapi.yaml` over the vendored file and run:
+
+```bash
+pnpm gen:api
+```
+
+---
+
+## Deploying to Vercel
+
+1. Import the repo into Vercel (framework preset: **Next.js**).
+2. Set the environment variables under **Settings → Environment Variables**:
+   - `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET`, `AUTH_SECRET` — all environments.
+   - `BENNY_API_BASE_URL` — the publicly reachable bot API URL **including
+     `/api/v1`** (the bot binds to loopback, so expose it via a Cloudflare Tunnel
+     or reverse proxy — see the bot's `docs/dashboard-api.md`).
+   - `BENNY_API_TOKEN` — mark it **Sensitive**. This is a server secret; do **not**
+     give it a `NEXT_PUBLIC_` name.
+   - `NEXT_PUBLIC_DISCORD_CLIENT_ID` — safe to expose; used for invite links.
+3. Add the production callback URL
+   (`https://your-domain.com/api/auth/callback/discord`) to the Discord app's
+   redirect URIs.
+4. Auth.js detects the deployment URL automatically on Vercel. For a custom
+   domain you can also set `AUTH_URL=https://your-domain.com`.
+
+---
+
+## Project structure
+
+```
+app/
+  (marketing)/page.tsx            landing page
+  api/auth/[...nextauth]/route.ts Auth.js handler
+  actions/auth.ts                 sign in / out server actions
+  dashboard/
+    page.tsx                      guild picker (manageable ∩ bot guilds)
+    [guildId]/
+      page.tsx                    overview
+      prefixes/ roles/ tags/      general config
+      welcome/ goodbye/ logging/  messages
+      sentinel/ moderation/       safety (moderation = cases + mutes, read-only)
+components/
+  ui/                             design-system primitives
+  dashboard/                      dashboard-specific composites
+  brand/  auth/
+lib/
+  auth.ts          Auth.js config (Discord, manageable-guild resolution)
+  api.ts           server-only BFF client (injects token + X-Actor-Id)
+  guards.ts        session + MANAGE_GUILD re-checks
+  permissions.ts   MANAGE_GUILD bit helper
+  actions.ts       mutation wrapper (authz + error normalisation + revalidate)
+middleware.ts      gates /dashboard/**
+openapi/           vendored bot spec + generated types
+```
