@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   benny // control plane — design system
+   A warm-ink instrument panel. One signal accent (acid lime) used like an
+   indicator light. Everything else is restrained, monochrome, precise.
+   ============================================================================ */
+
+@theme {
+  /* --- surfaces (warm near-black, faint amber tint) --- */
+  --color-canvas: oklch(0.171 0.006 75);
+  --color-canvas-deep: oklch(0.145 0.006 75);
+  --color-surface: oklch(0.208 0.007 75);
+  --color-surface-2: oklch(0.238 0.008 74);
+  --color-overlay: oklch(0.262 0.009 74);
+
+  /* --- hairlines --- */
+  --color-line: oklch(0.30 0.008 74);
+  --color-line-strong: oklch(0.40 0.010 74);
+
+  /* --- ink --- */
+  --color-ink: oklch(0.905 0.010 80);
+  --color-ink-bright: oklch(0.975 0.006 85);
+  --color-ink-muted: oklch(0.685 0.012 78);
+  --color-ink-faint: oklch(0.515 0.011 76);
+
+  /* --- signal: acid lime indicator --- */
+  --color-signal: oklch(0.885 0.185 122);
+  --color-signal-dim: oklch(0.80 0.16 123);
+  --color-signal-deep: oklch(0.62 0.13 124);
+  --color-on-signal: oklch(0.20 0.02 120);
+
+  /* --- semantic --- */
+  --color-online: oklch(0.815 0.17 152);
+  --color-idle: oklch(0.835 0.155 80);
+  --color-danger: oklch(0.665 0.205 26);
+  --color-danger-dim: oklch(0.55 0.17 27);
+
+  /* --- type --- */
+  --font-display: var(--font-display), "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --font-sans: var(--font-sans), "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  /* --- radii --- */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 11px;
+  --radius-xl: 16px;
+
+  /* --- display type scale --- */
+  --text-mega: clamp(2.75rem, 1.6rem + 5.2vw, 6rem);
+  --text-mega--line-height: 0.94;
+  --text-mega--letter-spacing: -0.03em;
+  --text-display: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+
+  /* --- easing --- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ----------------------------------------------------------------------------
+   base
+   ---------------------------------------------------------------------------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv05" 1, "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Atmospheric backdrop: faint engineering grid + amber horizon glow.
+     Fixed, behind everything, non-interactive. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      radial-gradient(120% 80% at 50% -10%, oklch(0.32 0.05 95 / 0.20), transparent 55%),
+      linear-gradient(to right, oklch(0.5 0.01 75 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0.5 0.01 75 / 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 56px 56px, 56px 56px;
+    background-position: center, center, center;
+    mask-image: radial-gradient(140% 100% at 50% 0%, black 35%, transparent 92%);
+  }
+
+  /* Film grain overlay for tactile depth. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--color-signal) 80%, transparent);
+    color: var(--color-on-signal);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-faint);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--color-signal) 70%, transparent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border: 3px solid var(--color-canvas);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-faint);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   utilities — control-plane idioms
+   ---------------------------------------------------------------------------- */
+
+/* Uppercase, tracked mono eyebrow label — the "instrument readout" voice. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+/* Panel: the base container. Hairline border, faint inner top light. */
+@utility panel {
+  position: relative;
+  background:
+    linear-gradient(to bottom, oklch(1 0 0 / 0.018), transparent 120px),
+    var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+/* Low-alpha signal wash for active/selected affordances. */
+@utility signal-wash {
+  background: color-mix(in oklch, var(--color-signal) 12%, transparent);
+}
+
+/* Hairline divider that fades at the ends, like an etched rule. */
+@utility rule-fade {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-line-strong) 12%,
+    var(--color-line-strong) 88%,
+    transparent
+  );
+}
+
+/* Subtle pulse for "live" indicators. */
+@keyframes signal-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-online) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-online) 0%, transparent);
+  }
+}
+
+/* Staggered entrance for page loads. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility rise {
+  opacity: 0;
+  animation: rise-in 0.6s var(--ease-out-expo) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
