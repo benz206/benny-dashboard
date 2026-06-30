@@ -21,11 +21,11 @@ export default async function GoodbyePage({
   }
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="space-y-8">
       <SectionHeading
         eyebrow="Messages"
         title="Goodbye message"
-        description="Send a parting message when a member leaves the server."
+        description="Send a parting message when a member leaves the server — previewed in Discord exactly as it will post."
       />
       <MessageConfigForm guildId={guildId} initial={result.data} action={saveGoodbye} kind="goodbye" />
     </div>

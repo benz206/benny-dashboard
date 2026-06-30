@@ -21,11 +21,11 @@ export default async function WelcomePage({
   }
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="space-y-8">
       <SectionHeading
         eyebrow="Messages"
         title="Welcome message"
-        description="Greet members as they join. Post a plain TagScript message, a rich embed, or both."
+        description="Greet members as they join. Post a plain TagScript message, a rich embed, or both — and watch it render in Discord as you type."
       />
       <MessageConfigForm guildId={guildId} initial={result.data} action={saveWelcome} kind="welcome" />
     </div>

@@ -10,9 +10,12 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { DiscordPreview, PreviewFrame, parseEmbed } from "@/components/discord/discord-preview";
 
 type SaveAction = (guildId: string, body: MessageConfig) => Promise<ActionResult<MessageConfig>>;
 type Status = { ok: boolean; message: string } | null;
+
+const PLACEHOLDERS = ["{user.mention}", "{user}", "{server}", "{server.membercount}", "{channel}"];
 
 export function MessageConfigForm({
   guildId,
@@ -46,6 +49,11 @@ export function MessageConfigForm({
   })();
 
   const blocked = Boolean(channelError || embedError || (enabled && !message.trim()));
+  const previewEmbed = embedError ? null : parseEmbed(embed);
+
+  function insertPlaceholder(token: string) {
+    setMessage((m) => (m && !m.endsWith(" ") && m.length > 0 ? `${m} ${token}` : `${m}${token}`));
+  }
 
   function save() {
     setStatus(null);
@@ -70,77 +78,99 @@ export function MessageConfigForm({
   }
 
   return (
-    <Panel index={`${kind} / config`} className="space-y-7 p-6 sm:p-8">
-      <label className="flex items-center justify-between gap-4">
-        <span>
-          <span className="block text-sm font-semibold text-ink">
-            {kind === "welcome" ? "Greet new members" : "Send a farewell"}
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:items-start">
+      <Panel index={`${kind} / config`} className="space-y-7 p-6 sm:p-8">
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block text-sm font-semibold text-ink">
+              {kind === "welcome" ? "Greet new members" : "Send a farewell"}
+            </span>
+            <span className="mt-0.5 block text-[0.8125rem] text-ink-faint">
+              {enabled ? "This message is live." : "Currently disabled."}
+            </span>
           </span>
-          <span className="mt-0.5 block text-[0.8125rem] text-ink-faint">
-            {enabled ? "This message is live." : "Currently disabled."}
-          </span>
-        </span>
-        <Switch checked={enabled} onCheckedChange={setEnabled} label="Enabled" />
-      </label>
+          <Switch checked={enabled} onCheckedChange={setEnabled} label="Enabled" />
+        </label>
 
-      <div className="rule-fade" />
+        <div className="rule-fade" />
 
-      <Field
-        label="Channel id"
-        hint="The channel benny posts in. Right-click a channel in Discord → Copy ID."
-        error={channelError ?? undefined}
-      >
-        <Input
-          value={channelId}
-          onChange={(e) => setChannelId(e.target.value)}
-          placeholder="123456789012345678"
-          inputMode="numeric"
-          className="font-mono"
-        />
-      </Field>
+        <Field
+          label="Channel id"
+          hint="The channel benny posts in. Right-click a channel in Discord → Copy ID."
+          error={channelError ?? undefined}
+        >
+          <Input
+            value={channelId}
+            onChange={(e) => setChannelId(e.target.value)}
+            placeholder="123456789012345678"
+            inputMode="numeric"
+            className="font-mono"
+          />
+        </Field>
 
-      <Field
-        label="Message"
-        hint="A TagScript template. Use placeholders like {user} and {server}."
-        aside={`${message.length} chars`}
-        error={enabled && !message.trim() ? "Required while enabled." : undefined}
-      >
-        <Textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Welcome {user.mention} to {server}! You're member #{server.membercount}."
-          rows={4}
-        />
-      </Field>
+        <Field
+          label="Message"
+          hint="A TagScript template. Tap a token below to insert it."
+          aside={`${message.length} chars`}
+          error={enabled && !message.trim() ? "Required while enabled." : undefined}
+        >
+          <Textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Welcome {user.mention} to {server}! You're member #{server.membercount}."
+            rows={4}
+          />
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {PLACEHOLDERS.map((token) => (
+              <button
+                key={token}
+                type="button"
+                onClick={() => insertPlaceholder(token)}
+                className="rounded-sm border border-line bg-canvas-deep/50 px-2 py-1 font-mono text-[0.6875rem] text-ink-muted transition-colors hover:border-signal/50 hover:text-signal"
+              >
+                {token}
+              </button>
+            ))}
+          </div>
+        </Field>
 
-      <Field
-        label="Embed JSON"
-        hint="Optional. A JSON object describing a rich embed. Leave blank for a plain message."
-        error={embedError ?? undefined}
-      >
-        <Textarea
-          value={embed}
-          onChange={(e) => setEmbed(e.target.value)}
-          placeholder='{ "title": "Welcome!", "color": 8978601 }'
-          rows={4}
-          className="font-mono text-[0.8125rem]"
-          spellCheck={false}
-        />
-      </Field>
+        <Field
+          label="Embed JSON"
+          hint="Optional. A JSON object describing a rich embed. Leave blank for a plain message."
+          error={embedError ?? undefined}
+        >
+          <Textarea
+            value={embed}
+            onChange={(e) => setEmbed(e.target.value)}
+            placeholder='{ "title": "Welcome!", "color": 16007990 }'
+            rows={4}
+            className="font-mono text-[0.8125rem]"
+            spellCheck={false}
+          />
+        </Field>
 
-      {status ? (
-        <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout>
-      ) : null}
+        {status ? (
+          <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout>
+        ) : null}
 
-      <div className="flex items-center justify-between border-t border-line pt-5">
-        <p className="font-mono text-xs text-ink-faint">
-          {enabled ? "● live" : "○ disabled"}
-        </p>
-        <Button onClick={save} disabled={pending || blocked}>
-          {pending ? "Saving…" : "Save changes"}
-        </Button>
+        <div className="flex items-center justify-between border-t border-line pt-5">
+          <p className="font-mono text-xs text-ink-faint">{enabled ? "● live" : "○ disabled"}</p>
+          <Button onClick={save} disabled={pending || blocked}>
+            {pending ? "Saving…" : "Save changes"}
+          </Button>
+        </div>
+      </Panel>
+
+      <div className="xl:sticky xl:top-24">
+        <PreviewFrame>
+          <DiscordPreview
+            channelName={kind === "welcome" ? "welcome" : "goodbye"}
+            content={message}
+            embed={previewEmbed}
+          />
+        </PreviewFrame>
       </div>
-    </Panel>
+    </div>
   );
 }
 

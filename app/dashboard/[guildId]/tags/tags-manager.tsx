@@ -10,6 +10,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty";
+import { DiscordPreview, PreviewFrame } from "@/components/discord/discord-preview";
 import { cn } from "@/components/ui/cn";
 import type { TagResponse } from "@/lib/api-schema-types";
 
@@ -206,6 +207,10 @@ function TagCreate({
         />
       </Field>
 
+      <PreviewFrame label="Response preview">
+        <DiscordPreview content={content} />
+      </PreviewFrame>
+
       {status ? <Callout tone="danger">{status.message}</Callout> : null}
 
       <div className="flex items-center justify-end gap-2 border-t border-line pt-5">
@@ -282,6 +287,10 @@ function TagEditor({
       >
         <Textarea value={content} onChange={(e) => setContent(e.target.value)} rows={8} />
       </Field>
+
+      <PreviewFrame label="Response preview">
+        <DiscordPreview content={content} />
+      </PreviewFrame>
 
       <p className="font-mono text-[0.6875rem] text-ink-faint">
         owner {tag.owner_id}
