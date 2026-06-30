@@ -2,44 +2,45 @@
 
 /* ============================================================================
    benny // control plane — design system
-   A warm-ink instrument panel. One signal accent (acid lime) used like an
-   indicator light. Everything else is restrained, monochrome, precise.
+   "Crimson ops terminal." True black field, one signal accent: live crimson,
+   used like an alert / recording light. Everything else is restrained,
+   high-contrast, precise — a moderation bot wears red on purpose.
    ============================================================================ */
 
 @theme {
-  /* --- surfaces (warm near-black, faint amber tint) --- */
-  --color-canvas: oklch(0.171 0.006 75);
-  --color-canvas-deep: oklch(0.145 0.006 75);
-  --color-surface: oklch(0.208 0.007 75);
-  --color-surface-2: oklch(0.238 0.008 74);
-  --color-overlay: oklch(0.262 0.009 74);
+  /* --- surfaces (near-black, faint crimson-neutral tint) --- */
+  --color-canvas: oklch(0.165 0.009 18);
+  --color-canvas-deep: oklch(0.128 0.008 17);
+  --color-surface: oklch(0.205 0.011 17);
+  --color-surface-2: oklch(0.238 0.013 17);
+  --color-overlay: oklch(0.272 0.015 18);
 
   /* --- hairlines --- */
-  --color-line: oklch(0.30 0.008 74);
-  --color-line-strong: oklch(0.40 0.010 74);
+  --color-line: oklch(0.305 0.014 18);
+  --color-line-strong: oklch(0.405 0.020 20);
 
   /* --- ink --- */
-  --color-ink: oklch(0.905 0.010 80);
-  --color-ink-bright: oklch(0.975 0.006 85);
-  --color-ink-muted: oklch(0.685 0.012 78);
-  --color-ink-faint: oklch(0.515 0.011 76);
+  --color-ink: oklch(0.910 0.008 40);
+  --color-ink-bright: oklch(0.982 0.005 50);
+  --color-ink-muted: oklch(0.700 0.012 32);
+  --color-ink-faint: oklch(0.530 0.014 26);
 
-  /* --- signal: acid lime indicator --- */
-  --color-signal: oklch(0.885 0.185 122);
-  --color-signal-dim: oklch(0.80 0.16 123);
-  --color-signal-deep: oklch(0.62 0.13 124);
-  --color-on-signal: oklch(0.20 0.02 120);
+  /* --- signal: live crimson indicator --- */
+  --color-signal: oklch(0.625 0.243 25);
+  --color-signal-dim: oklch(0.685 0.214 26);
+  --color-signal-deep: oklch(0.640 0.205 26);
+  --color-on-signal: oklch(0.985 0.012 30);
 
   /* --- semantic --- */
-  --color-online: oklch(0.815 0.17 152);
-  --color-idle: oklch(0.835 0.155 80);
-  --color-danger: oklch(0.665 0.205 26);
-  --color-danger-dim: oklch(0.55 0.17 27);
+  --color-online: oklch(0.815 0.170 152);
+  --color-idle: oklch(0.840 0.150 84);
+  --color-danger: oklch(0.700 0.198 41);
+  --color-danger-dim: oklch(0.600 0.165 40);
 
   /* --- type --- */
-  --font-display: var(--font-display), "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --font-display: var(--font-display), "Archivo", ui-sans-serif, sans-serif;
   --font-sans: var(--font-sans), "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 
   /* --- radii --- */
   --radius-xs: 3px;
@@ -50,11 +51,11 @@
 
   /* --- display type scale --- */
   --text-mega: clamp(2.75rem, 1.6rem + 5.2vw, 6rem);
-  --text-mega--line-height: 0.94;
-  --text-mega--letter-spacing: -0.03em;
+  --text-mega--line-height: 0.92;
+  --text-mega--letter-spacing: -0.035em;
   --text-display: clamp(2rem, 1.3rem + 3vw, 3.5rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.025em;
+  --text-display--line-height: 1.0;
+  --text-display--letter-spacing: -0.03em;
 
   /* --- easing --- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -84,7 +85,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Atmospheric backdrop: faint engineering grid + amber horizon glow.
+  /* Atmospheric backdrop: crimson ember horizon + fine engineering grid.
      Fixed, behind everything, non-interactive. */
   body::before {
     content: "";
@@ -92,27 +93,28 @@
     inset: 0;
     z-index: -2;
     background-image:
-      radial-gradient(120% 80% at 50% -10%, oklch(0.32 0.05 95 / 0.20), transparent 55%),
-      linear-gradient(to right, oklch(0.5 0.01 75 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(0.5 0.01 75 / 0.035) 1px, transparent 1px);
-    background-size: 100% 100%, 56px 56px, 56px 56px;
-    background-position: center, center, center;
-    mask-image: radial-gradient(140% 100% at 50% 0%, black 35%, transparent 92%);
+      radial-gradient(115% 75% at 50% -8%, oklch(0.62 0.24 25 / 0.22), transparent 52%),
+      radial-gradient(80% 50% at 92% 4%, oklch(0.55 0.20 30 / 0.10), transparent 60%),
+      linear-gradient(to right, oklch(0.7 0.02 25 / 0.030) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0.7 0.02 25 / 0.030) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 52px 52px, 52px 52px;
+    background-position: center, center, center, center;
+    mask-image: radial-gradient(145% 100% at 50% 0%, black 32%, transparent 90%);
   }
 
-  /* Film grain overlay for tactile depth. */
+  /* Film grain overlay — tactile depth. */
   body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.035;
+    opacity: 0.04;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--color-signal) 80%, transparent);
+    background: color-mix(in oklch, var(--color-signal) 82%, transparent);
     color: var(--color-on-signal);
   }
 
@@ -121,7 +123,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in oklch, var(--color-signal) 70%, transparent);
+    outline: 2px solid color-mix(in oklch, var(--color-signal) 72%, transparent);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -136,7 +138,7 @@
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-ink-faint);
+    background: var(--color-signal-deep);
   }
 }
 
@@ -149,7 +151,7 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-ink-faint);
 }
@@ -158,7 +160,7 @@
 @utility panel {
   position: relative;
   background:
-    linear-gradient(to bottom, oklch(1 0 0 / 0.018), transparent 120px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.020), transparent 120px),
     var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
@@ -166,7 +168,14 @@
 
 /* Low-alpha signal wash for active/selected affordances. */
 @utility signal-wash {
-  background: color-mix(in oklch, var(--color-signal) 12%, transparent);
+  background: color-mix(in oklch, var(--color-signal) 13%, transparent);
+}
+
+/* Crimson edge glow — for the hero mark and "armed" affordances. */
+@utility signal-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-signal) 30%, transparent),
+    0 0 28px -6px color-mix(in oklch, var(--color-signal) 55%, transparent);
 }
 
 /* Hairline divider that fades at the ends, like an etched rule. */
@@ -193,7 +202,18 @@
   }
 }
 
-/* Staggered entrance for page loads. */
+/* Crimson pulse for armed/recording indicators. */
+@keyframes armed-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-signal) 60%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-signal) 0%, transparent);
+  }
+}
+
+/* Staggered entrance on page loads. */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -218,4 +238,37 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ----------------------------------------------------------------------------
+   Discord surface — authentic Discord dark-theme tokens, scoped.
+   The preview must look like Discord, NOT like the dashboard, so members see
+   exactly what benny will post. Colours mirror Discord's "Dark" theme.
+   ---------------------------------------------------------------------------- */
+.discord {
+  --dc-chat: #313338;
+  --dc-embed: #2b2d31;
+  --dc-input: #383a40;
+  --dc-deep: #1e1f22;
+  --dc-text: #dbdee1;
+  --dc-text-strong: #f2f3f5;
+  --dc-muted: #949ba4;
+  --dc-faint: #80848e;
+  --dc-link: #00a8fc;
+  --dc-blurple: #5865f2;
+  --dc-mention: #c9cdfb;
+  --dc-mention-bg: color-mix(in srgb, #5865f2 24%, transparent);
+  --dc-divider: #3f4147;
+  --dc-green: #23a55a;
+
+  background: var(--dc-chat);
+  color: var(--dc-text);
+  font-family: "gg sans", var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  line-height: 1.375;
+}
+
+.discord ::selection {
+  background: color-mix(in srgb, var(--dc-blurple) 60%, transparent);
+  color: #fff;
 }

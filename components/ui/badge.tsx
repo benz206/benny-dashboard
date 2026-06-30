@@ -57,12 +57,17 @@ export function StatusDot({
   pulse?: boolean;
   className?: string;
 }) {
+  // Armed/danger states pulse crimson; everything else pulses green.
+  const pulseAnim =
+    state === "signal" || state === "danger"
+      ? "[animation:armed-pulse_2s_ease-in-out_infinite]"
+      : "[animation:signal-pulse_2s_ease-in-out_infinite]";
   return (
     <span
       className={cn(
         "inline-block size-2 shrink-0 rounded-full",
         dotColors[state],
-        pulse && "[animation:signal-pulse_2s_ease-in-out_infinite]",
+        pulse && pulseAnim,
         className,
       )}
     />
