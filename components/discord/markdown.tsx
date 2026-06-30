@@ -58,7 +58,7 @@ function renderPlaceholder(raw: string): ReactNode {
   if (["user", "user.mention", "member.mention", "mention", "member"].includes(k))
     return <Mention key={key()}>@{SAMPLE.memberName}</Mention>;
   if (["channel", "channel.mention"].includes(k))
-    return <Mention key={key()}># {SAMPLE.channel}</Mention>;
+    return <Mention key={key()}>#{SAMPLE.channel}</Mention>;
   if (["server.membercount", "membercount", "member_count", "server.members", "count"].includes(k))
     return <span key={key()}>{SAMPLE.memberCount}</span>;
   if (["user.name", "username", "user.tag", "member.name", "user.displayname", "user.display"].includes(k))
@@ -127,7 +127,7 @@ const INLINE: Rule[] = [
     ),
   },
   { re: /<@!?(\d+)>/, render: () => <Mention key={key()}>@{SAMPLE.memberName}</Mention> },
-  { re: /<#(\d+)>/, render: () => <Mention key={key()}># {SAMPLE.channel}</Mention> },
+  { re: /<#(\d+)>/, render: () => <Mention key={key()}>#{SAMPLE.channel}</Mention> },
   { re: /<@&(\d+)>/, render: () => <Mention key={key()}>@Member</Mention> },
   { re: /\{([^}\n]+)\}/, render: (m) => renderPlaceholder(m[1]) },
 ];
