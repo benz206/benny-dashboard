@@ -136,7 +136,7 @@ function Tile({
   return (
     <Link
       href={href}
-      className="group panel flex flex-col gap-4 p-5 transition-colors hover:border-line-strong hover:bg-surface-2"
+      className="group panel card-hover flex flex-col gap-4 p-5"
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs tracking-widest text-ink-faint">{index}</span>

@@ -14,7 +14,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line/60 glass">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
           <Link href="/dashboard" className="flex items-center gap-3">
             <Logo />

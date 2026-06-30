@@ -51,10 +51,7 @@ export function GuildCard({
     return (
       <Link
         href={href}
-        className={cn(
-          "group panel flex flex-col p-5 transition-colors",
-          "hover:border-line-strong hover:bg-surface-2",
-        )}
+        className={cn("group panel card-hover flex flex-col p-5")}
       >
         {inner}
         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-signal transition-transform group-hover:translate-x-0.5">

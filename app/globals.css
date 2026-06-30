@@ -8,27 +8,28 @@
    ============================================================================ */
 
 @theme {
-  /* --- surfaces (near-black, faint crimson-neutral tint) --- */
-  --color-canvas: oklch(0.165 0.009 18);
-  --color-canvas-deep: oklch(0.128 0.008 17);
-  --color-surface: oklch(0.205 0.011 17);
-  --color-surface-2: oklch(0.238 0.013 17);
-  --color-overlay: oklch(0.272 0.015 18);
+  /* --- surfaces (deep near-black with a faint crimson-neutral tint) --- */
+  --color-canvas: oklch(0.158 0.010 19);
+  --color-canvas-deep: oklch(0.120 0.009 18);
+  --color-surface: oklch(0.196 0.012 18);
+  --color-surface-2: oklch(0.232 0.014 18);
+  --color-overlay: oklch(0.272 0.016 19);
 
   /* --- hairlines --- */
-  --color-line: oklch(0.305 0.014 18);
-  --color-line-strong: oklch(0.405 0.020 20);
+  --color-line: oklch(0.300 0.013 19);
+  --color-line-strong: oklch(0.420 0.020 21);
 
   /* --- ink --- */
-  --color-ink: oklch(0.910 0.008 40);
-  --color-ink-bright: oklch(0.982 0.005 50);
-  --color-ink-muted: oklch(0.700 0.012 32);
-  --color-ink-faint: oklch(0.530 0.014 26);
+  --color-ink: oklch(0.918 0.008 50);
+  --color-ink-bright: oklch(0.985 0.004 60);
+  --color-ink-muted: oklch(0.715 0.013 38);
+  --color-ink-faint: oklch(0.545 0.015 30);
 
   /* --- signal: live crimson indicator --- */
-  --color-signal: oklch(0.625 0.243 25);
-  --color-signal-dim: oklch(0.685 0.214 26);
-  --color-signal-deep: oklch(0.640 0.205 26);
+  --color-signal: oklch(0.630 0.245 25);
+  --color-signal-bright: oklch(0.715 0.205 32);
+  --color-signal-dim: oklch(0.685 0.216 27);
+  --color-signal-deep: oklch(0.660 0.200 27);
   --color-on-signal: oklch(0.985 0.012 30);
 
   /* --- semantic --- */
@@ -85,21 +86,22 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Atmospheric backdrop: crimson ember horizon + fine engineering grid.
-     Fixed, behind everything, non-interactive. */
+  /* Atmospheric backdrop: layered crimson glow + fine engineering grid + gentle
+     vignette. Fixed, behind everything, non-interactive. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -2;
     background-image:
-      radial-gradient(115% 75% at 50% -8%, oklch(0.62 0.24 25 / 0.22), transparent 52%),
-      radial-gradient(80% 50% at 92% 4%, oklch(0.55 0.20 30 / 0.10), transparent 60%),
-      linear-gradient(to right, oklch(0.7 0.02 25 / 0.030) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(0.7 0.02 25 / 0.030) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 52px 52px, 52px 52px;
-    background-position: center, center, center, center;
-    mask-image: radial-gradient(145% 100% at 50% 0%, black 32%, transparent 90%);
+      radial-gradient(110% 62% at 50% -14%, oklch(0.64 0.245 26 / 0.26), transparent 58%),
+      radial-gradient(64% 46% at 86% -4%, oklch(0.56 0.20 14 / 0.13), transparent 62%),
+      radial-gradient(58% 48% at 6% 10%, oklch(0.52 0.17 32 / 0.10), transparent 60%),
+      radial-gradient(125% 110% at 50% 36%, transparent 58%, oklch(0.06 0.01 18 / 0.55) 100%),
+      linear-gradient(to right, oklch(0.72 0.02 26 / 0.020) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0.72 0.02 26 / 0.020) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 58px 58px, 58px 58px;
+    mask-image: radial-gradient(150% 96% at 50% 0%, black 28%, transparent 92%);
   }
 
   /* Film grain overlay — tactile depth. */
@@ -109,7 +111,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.04;
+    opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -156,14 +158,55 @@
   color: var(--color-ink-faint);
 }
 
-/* Panel: the base container. Hairline border, faint inner top light. */
+/* Panel: the base container. Hairline border, faint inner top light, soft lift. */
 @utility panel {
   position: relative;
   background:
-    linear-gradient(to bottom, oklch(1 0 0 / 0.020), transparent 120px),
+    linear-gradient(180deg, oklch(1 0 0 / 0.024), oklch(1 0 0 / 0) 140px),
     var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.03) inset,
+    0 24px 48px -32px oklch(0 0 0 / 0.85);
+}
+
+/* Card with an interactive lift + crimson edge on hover. */
+@utility card-hover {
+  transition: transform 0.25s var(--ease-out-expo), border-color 0.25s,
+    box-shadow 0.25s, background-color 0.25s;
+}
+@utility card-hover {
+  &:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklch, var(--color-signal) 38%, var(--color-line));
+    box-shadow:
+      0 1px 0 0 oklch(1 0 0 / 0.05) inset,
+      0 28px 60px -34px oklch(0 0 0 / 0.9),
+      0 0 0 1px color-mix(in oklch, var(--color-signal) 14%, transparent),
+      0 18px 50px -30px color-mix(in oklch, var(--color-signal) 45%, transparent);
+  }
+}
+
+/* Frosted bar — sticky headers / nav over content. */
+@utility glass {
+  background: color-mix(in oklch, var(--color-canvas) 62%, transparent);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+/* Crimson gradient clipped to text — for accent words in headings. */
+@utility text-gradient {
+  background-image: linear-gradient(
+    102deg,
+    var(--color-signal-bright),
+    var(--color-signal) 52%,
+    var(--color-signal-deep)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 /* Low-alpha signal wash for active/selected affordances. */
@@ -174,8 +217,9 @@
 /* Crimson edge glow — for the hero mark and "armed" affordances. */
 @utility signal-glow {
   box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--color-signal) 30%, transparent),
-    0 0 28px -6px color-mix(in oklch, var(--color-signal) 55%, transparent);
+    0 0 0 1px color-mix(in oklch, var(--color-signal) 28%, transparent),
+    0 0 40px -8px color-mix(in oklch, var(--color-signal) 50%, transparent),
+    0 30px 80px -40px oklch(0 0 0 / 0.9);
 }
 
 /* Hairline divider that fades at the ends, like an etched rule. */
