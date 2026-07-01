@@ -42,7 +42,7 @@ Authorization is enforced in three places:
 
 ### Prerequisites
 
-- Node 20+ and `pnpm`.
+- Node 20+ and `bun`.
 - A running **benny-rs** instance with `dashboard_api_token` set in its
   `config.json` (otherwise `/api/v1/*` returns `404`). See the bot's
   `docs/dashboard-api.md`.
@@ -77,8 +77,8 @@ cp .env.example .env.local
 ### 3. Run
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 Open <http://localhost:3000>. Sign in with Discord, then pick a server you
@@ -88,14 +88,14 @@ manage.
 
 ## Scripts
 
-| Command          | Description                                              |
-| ---------------- | ------------------------------------------------------- |
-| `pnpm dev`       | Start the dev server (Turbopack)                        |
-| `pnpm build`     | Production build                                        |
-| `pnpm start`     | Serve the production build                              |
-| `pnpm lint`      | ESLint                                                  |
-| `pnpm typecheck` | `tsc --noEmit`                                          |
-| `pnpm gen:api`   | Regenerate API types from `openapi/benny-api.yaml`      |
+| Command              | Description                                              |
+| -------------------- | ------------------------------------------------------- |
+| `bun run dev`        | Start the dev server (Turbopack)                        |
+| `bun run build`      | Production build                                        |
+| `bun run start`      | Serve the production build                              |
+| `bun run lint`       | ESLint                                                  |
+| `bun run typecheck`  | `tsc --noEmit`                                          |
+| `bun run gen:api`    | Regenerate API types from `openapi/benny-api.yaml`      |
 
 ### Regenerating API types
 
@@ -104,7 +104,7 @@ and types are generated into [`lib/api-schema.ts`](./lib/api-schema.ts). When th
 bot's spec changes, copy the new `openapi.yaml` over the vendored file and run:
 
 ```bash
-pnpm gen:api
+bun run gen:api
 ```
 
 ---
