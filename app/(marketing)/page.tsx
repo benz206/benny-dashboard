@@ -8,29 +8,29 @@ import { DiscordPreview } from "@/components/discord/discord-preview";
 
 const MODULES = [
   { id: "01", name: "Sentinel", blurb: "Toxicity scoring with per-category thresholds and auto-cleanup." },
-  { id: "02", name: "Moderation", blurb: "Cases, timed mutes and the mute role — auditable and live." },
+  { id: "02", name: "Moderation", blurb: "Case log, timed mutes and the mute role." },
   { id: "03", name: "Tags", blurb: "Custom TagScript responders, created and edited inline." },
   { id: "04", name: "Welcome", blurb: "Greet new members with templated messages or rich embeds." },
   { id: "05", name: "Goodbye", blurb: "Send a parting message when members leave the server." },
   { id: "06", name: "Roles", blurb: "Autoroles on join and sticky roles across rejoins." },
-  { id: "07", name: "Prefixes", blurb: "Up to fifteen custom command prefixes per guild." },
-  { id: "08", name: "Logging", blurb: "Stream server events to a Discord webhook of your choice." },
+  { id: "07", name: "Prefixes", blurb: "Up to fifteen custom command prefixes per server." },
+  { id: "08", name: "Logging", blurb: "Forward server events to a Discord webhook of your choice." },
 ];
 
-const FEATURES = ["Sentinel AI filter", "TagScript", "Real-time sync", "Rich embeds"];
+const FEATURES = ["Sentinel filter", "TagScript", "Rich embeds", "Per-server config"];
 
 const HIGHLIGHTS = [
-  { k: "Live", v: "Config writes straight into benny's running caches — no restart." },
+  { k: "Live", v: "Changes apply immediately. The bot does not need a restart." },
   { k: "Private", v: "Your bot token never reaches the browser. Calls are signed server-side." },
-  { k: "Visual", v: "Every welcome, goodbye and tag renders in Discord as you type." },
+  { k: "Visual", v: "Welcome, goodbye and tag messages render in Discord as you type." },
 ];
 
 const HERO_EMBED = {
   color: 0xf5283a,
-  title: "Before you post",
+  title: "Server rules",
   description:
-    "• Be decent to each other\n• Keep it on-topic\n• **Sentinel** is armed — toxicity gets cleaned up automatically",
-  footer: { text: "benny • auto-moderation" },
+    "• Be decent to each other\n• Keep it on-topic\n• **Sentinel** is on, so flagged messages get removed",
+  footer: { text: "benny" },
 };
 
 export default async function LandingPage() {
@@ -72,15 +72,15 @@ export default async function LandingPage() {
         <div className="grid items-center gap-16 lg:grid-cols-[1.04fr_0.96fr]">
           <div className="rise" style={{ animationDelay: "60ms" }}>
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-3 py-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink-muted backdrop-blur-sm">
-              <StatusDot state="signal" pulse /> benny // control plane
+              <StatusDot state="signal" pulse /> benny dashboard
             </span>
             <h1 className="mt-7 font-display text-mega font-bold tracking-[-0.035em] text-ink-bright [text-wrap:balance]">
-              Run your server with a{" "}
-              <span className="text-gradient inline-block whitespace-nowrap">heavier hand.</span>
+              Configure benny for{" "}
+              <span className="text-gradient inline-block whitespace-nowrap">every server.</span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-muted">
-              Moderation, the Sentinel toxicity filter, welcome flows, tags and prefixes — tuned from
-              one fast console. Every message you compose renders in Discord before it ever ships.
+              Moderation, the Sentinel toxicity filter, welcome messages, tags and prefixes, all in
+              one place. Messages render exactly as Discord will post them while you edit.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -109,7 +109,7 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          {/* live preview — what benny actually posts */}
+          {/* live preview of what benny posts */}
           <div className="relative rise" style={{ animationDelay: "160ms" }}>
             <div
               aria-hidden
@@ -130,7 +130,7 @@ export default async function LandingPage() {
               <DiscordPreview
                 channelName="welcome"
                 content={
-                  "Welcome {user.mention} to **{server}**! 🔥\nYou're member **#{server.membercount}** — say hi in {channel}."
+                  "Welcome {user.mention} to **{server}**!\nYou're member **#{server.membercount}**. Say hi in {channel}."
                 }
                 embed={HERO_EMBED}
               />
@@ -172,11 +172,11 @@ export default async function LandingPage() {
           <div>
             <p className="eyebrow text-signal-deep">Modules</p>
             <h2 className="mt-3 font-display text-display font-bold tracking-[-0.03em] text-ink-bright">
-              Eight panels, one server.
+              What you can configure
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
-            Each module maps to a section of benny&rsquo;s configuration. Manage one guild or many.
+            Each module maps to a section of benny&rsquo;s configuration. Manage one server or many.
           </p>
         </div>
 
@@ -205,20 +205,20 @@ export default async function LandingPage() {
             <div>
               <p className="eyebrow text-signal-deep">Architecture</p>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-ink-bright">
-                Your token never leaves the server.
+                The bot token stays on the server
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-ink-muted">
                 The dashboard talks to benny through a backend-for-frontend. The browser only ever
-                calls this app&rsquo;s own server; the bot&rsquo;s API token and your Discord identity
-                are attached server-side, then forwarded over a private channel.
+                calls this app&rsquo;s own server; the bot&rsquo;s API token and your Discord user id
+                are attached server-side, then forwarded over a private connection.
               </p>
             </div>
             <div className="flex items-center">
               <div className="w-full space-y-3">
                 {[
-                  { from: "browser", note: "no secrets, ever" },
-                  { from: "dashboard server", note: "attaches token + actor id" },
-                  { from: "benny /api/v1", note: "writes to live caches" },
+                  { from: "browser", note: "no secrets" },
+                  { from: "dashboard server", note: "attaches token and user id" },
+                  { from: "benny /api/v1", note: "applies the change" },
                 ].map((row, i) => (
                   <div
                     key={row.from}
@@ -245,11 +245,11 @@ export default async function LandingPage() {
             className="absolute inset-x-0 -top-1/2 h-full bg-[radial-gradient(50%_60%_at_50%_100%,color-mix(in_oklch,var(--color-signal)_22%,transparent),transparent_70%)]"
           />
           <h2 className="relative font-display text-display font-bold tracking-[-0.03em] text-ink-bright [text-wrap:balance]">
-            Take the console for a spin.
+            Get started
           </h2>
           <p className="relative mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink-muted">
-            Authorize with Discord — we only read your servers and identity. You&rsquo;ll land
-            straight on the servers you can manage.
+            Sign in with Discord. The dashboard reads only your user id and server list, then shows
+            the servers you can manage.
           </p>
           <div className="relative mt-8 flex justify-center">
             {authed ? (
@@ -267,7 +267,7 @@ export default async function LandingPage() {
       <footer className="border-t border-line/60">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 sm:flex-row">
           <Logo />
-          <p className="font-mono text-xs text-ink-faint">benny // control plane — crimson ops</p>
+          <p className="font-mono text-xs text-ink-faint">dashboard for the benny Discord bot</p>
         </div>
       </footer>
     </div>
