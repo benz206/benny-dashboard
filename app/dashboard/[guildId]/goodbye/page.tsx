@@ -25,7 +25,7 @@ export default async function GoodbyePage({
       <SectionHeading
         eyebrow="Messages"
         title="Goodbye message"
-        description="Send a parting message when a member leaves the server — previewed in Discord exactly as it will post."
+        description="Post a message when a member leaves the server. The preview shows exactly how Discord will render it."
       />
       <MessageConfigForm guildId={guildId} initial={result.data} action={saveGoodbye} kind="goodbye" />
     </div>

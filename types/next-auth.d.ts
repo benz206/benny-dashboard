@@ -16,7 +16,7 @@ declare module "next-auth" {
     /** Manageable guilds (MANAGE_GUILD) the user belongs to, resolved at sign-in. */
     guilds: DiscordGuild[];
     user: {
-      /** The user's Discord id — forwarded to the bot API as `X-Actor-Id`. */
+      /** The user's Discord id, forwarded to the bot API as `X-Actor-Id`. */
       id: string;
     } & DefaultSession["user"];
   }

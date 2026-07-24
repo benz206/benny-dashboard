@@ -164,7 +164,7 @@ export function SentinelForm({
 
       <div className="flex items-center justify-between gap-4">
         <p className="font-mono text-xs text-ink-faint">
-          {enabled ? "● armed" : "○ standby"}
+          {enabled ? "enabled" : "disabled"}
         </p>
         <Button onClick={save} disabled={pending || blocked}>
           {pending ? "Saving…" : "Save sentinel"}

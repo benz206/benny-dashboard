@@ -76,7 +76,7 @@ export function LoggingForm({
       ) : null}
 
       <div className="flex items-center justify-between border-t border-line pt-5">
-        <p className="font-mono text-xs text-ink-faint">{enabled ? "● streaming" : "○ off"}</p>
+        <p className="font-mono text-xs text-ink-faint">{enabled ? "enabled" : "disabled"}</p>
         <Button onClick={save} disabled={pending || blocked}>
           {pending ? "Saving…" : "Save changes"}
         </Button>

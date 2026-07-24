@@ -117,7 +117,7 @@ export const api = {
   guildIds: () => request<Schemas["GuildList"]>("/guilds"),
   overview: (gid: string) => request<Schemas["GuildOverview"]>(g(gid)),
 
-  // config — read + replace
+  // config: read and replace
   getPrefixes: (gid: string) => request<Schemas["PrefixesBody"]>(`${g(gid)}/prefixes`),
   putPrefixes: (gid: string, body: Schemas["PrefixesBody"]) =>
     request<Schemas["PrefixesBody"]>(`${g(gid)}/prefixes`, { method: "PUT", body }),
@@ -146,7 +146,7 @@ export const api = {
   putModeration: (gid: string, body: Schemas["ModerationConfig"]) =>
     request<Schemas["ModerationConfig"]>(`${g(gid)}/moderation`, { method: "PUT", body }),
 
-  // tags — CRUD
+  // tags: full CRUD
   listTags: (gid: string) => request<Schemas["TagList"]>(`${g(gid)}/tags`),
   createTag: (gid: string, body: Schemas["CreateTag"]) =>
     request<Schemas["TagResponse"]>(`${g(gid)}/tags`, { method: "POST", body }),
@@ -160,7 +160,7 @@ export const api = {
   deleteTag: (gid: string, name: string) =>
     request<void>(`${g(gid)}/tags/${encodeURIComponent(name)}`, { method: "DELETE" }),
 
-  // moderation — read only
+  // moderation: read only
   cases: (gid: string, limit = 25, offset = 0) =>
     request<Schemas["CasesResponse"]>(`${g(gid)}/cases`, { query: { limit, offset } }),
   mutes: (gid: string) => request<Schemas["MutesResponse"]>(`${g(gid)}/mutes`),

@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
-/* ============================================================================
-   benny // control plane — design system
-   "Crimson ops terminal." True black field, one signal accent: live crimson,
-   used like an alert / recording light. Everything else is restrained,
-   high-contrast, precise — a moderation bot wears red on purpose.
-   ============================================================================ */
+/*
+ * Design tokens and shared utilities.
+ * Dark surfaces with a single crimson accent used for live and active states.
+ */
 
 @theme {
   /* --- surfaces (deep near-black with a faint crimson-neutral tint) --- */
@@ -86,8 +84,8 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Atmospheric backdrop: layered crimson glow + fine engineering grid + gentle
-     vignette. Fixed, behind everything, non-interactive. */
+  /* Page backdrop: crimson glow, grid lines and a vignette. Fixed and
+     non-interactive, behind all content. */
   body::before {
     content: "";
     position: fixed;
@@ -104,7 +102,7 @@
     mask-image: radial-gradient(150% 96% at 50% 0%, black 28%, transparent 92%);
   }
 
-  /* Film grain overlay — tactile depth. */
+  /* Film grain overlay. */
   body::after {
     content: "";
     position: fixed;
@@ -145,10 +143,10 @@
 }
 
 /* ----------------------------------------------------------------------------
-   utilities — control-plane idioms
+   utilities
    ---------------------------------------------------------------------------- */
 
-/* Uppercase, tracked mono eyebrow label — the "instrument readout" voice. */
+/* Small uppercase monospace label, placed above a heading or field group. */
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -158,7 +156,7 @@
   color: var(--color-ink-faint);
 }
 
-/* Panel: the base container. Hairline border, faint inner top light, soft lift. */
+/* The base container: bordered surface with a faint top highlight and shadow. */
 @utility panel {
   position: relative;
   background:
@@ -171,7 +169,7 @@
     0 24px 48px -32px oklch(0 0 0 / 0.85);
 }
 
-/* Card with an interactive lift + crimson edge on hover. */
+/* Applied to panels that are links: lifts and shows a crimson edge on hover. */
 @utility card-hover {
   transition: transform 0.25s var(--ease-out-expo), border-color 0.25s,
     box-shadow 0.25s, background-color 0.25s;
@@ -188,14 +186,14 @@
   }
 }
 
-/* Frosted bar — sticky headers / nav over content. */
+/* Frosted bar, for sticky headers and nav sitting over page content. */
 @utility glass {
   background: color-mix(in oklch, var(--color-canvas) 62%, transparent);
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
 }
 
-/* Crimson gradient clipped to text — for accent words in headings. */
+/* Crimson gradient clipped to text, for accent words in headings. */
 @utility text-gradient {
   background-image: linear-gradient(
     102deg,
@@ -209,12 +207,12 @@
   color: transparent;
 }
 
-/* Low-alpha signal wash for active/selected affordances. */
+/* Low-alpha crimson fill for the active or selected item. */
 @utility signal-wash {
   background: color-mix(in oklch, var(--color-signal) 13%, transparent);
 }
 
-/* Crimson edge glow — for the hero mark and "armed" affordances. */
+/* Crimson edge glow, used on the hero panel and the final call to action. */
 @utility signal-glow {
   box-shadow:
     0 0 0 1px color-mix(in oklch, var(--color-signal) 28%, transparent),
@@ -222,7 +220,7 @@
     0 30px 80px -40px oklch(0 0 0 / 0.9);
 }
 
-/* Hairline divider that fades at the ends, like an etched rule. */
+/* Hairline divider that fades out at both ends. */
 @utility rule-fade {
   height: 1px;
   border: 0;
@@ -235,7 +233,7 @@
   );
 }
 
-/* Subtle pulse for "live" indicators. */
+/* Green ring pulse, for online and idle status dots. */
 @keyframes signal-pulse {
   0%,
   100% {
@@ -246,7 +244,7 @@
   }
 }
 
-/* Crimson pulse for armed/recording indicators. */
+/* Crimson ring pulse, for signal and danger status dots. */
 @keyframes armed-pulse {
   0%,
   100% {
@@ -257,7 +255,7 @@
   }
 }
 
-/* Staggered entrance on page loads. */
+/* Entrance animation, staggered with an inline animation-delay. */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -285,9 +283,9 @@
 }
 
 /* ----------------------------------------------------------------------------
-   Discord surface — authentic Discord dark-theme tokens, scoped.
-   The preview must look like Discord, NOT like the dashboard, so members see
-   exactly what benny will post. Colours mirror Discord's "Dark" theme.
+   Discord preview surface.
+   These tokens mirror Discord's dark theme so the preview looks like Discord
+   rather than like the dashboard. Scoped to .discord so they do not leak.
    ---------------------------------------------------------------------------- */
 .discord {
   --dc-chat: #313338;

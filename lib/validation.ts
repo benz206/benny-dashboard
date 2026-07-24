@@ -1,6 +1,6 @@
 /**
  * Client-friendly mirrors of the bot API's limits. These exist for fast,
- * inline UX feedback only — the bot API remains the real enforcer.
+ * inline feedback only. The bot API remains the real enforcer.
  */
 
 export const LIMITS = {

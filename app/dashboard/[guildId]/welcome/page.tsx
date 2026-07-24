@@ -25,7 +25,7 @@ export default async function WelcomePage({
       <SectionHeading
         eyebrow="Messages"
         title="Welcome message"
-        description="Greet members as they join. Post a plain TagScript message, a rich embed, or both — and watch it render in Discord as you type."
+        description="Greet members as they join. Post a TagScript message, a rich embed, or both. The preview shows exactly how Discord will render it."
       />
       <MessageConfigForm guildId={guildId} initial={result.data} action={saveWelcome} kind="welcome" />
     </div>

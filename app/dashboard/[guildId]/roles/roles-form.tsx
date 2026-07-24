@@ -107,7 +107,7 @@ export function RolesForm({
         <p className="eyebrow mb-3">Autoroles</p>
         {autoroles.length === 0 ? (
           <p className="rounded-md border border-dashed border-line px-4 py-6 text-center text-sm text-ink-faint">
-            No autoroles — new members keep the server&rsquo;s default permissions.
+            No autoroles. New members keep the server&rsquo;s default permissions.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -136,7 +136,7 @@ export function RolesForm({
       ) : null}
 
       <div className="flex items-center justify-between border-t border-line pt-5">
-        <p className="font-mono text-xs text-ink-faint">{sticky ? "● sticky on" : "○ sticky off"}</p>
+        <p className="font-mono text-xs text-ink-faint">{sticky ? "sticky on" : "sticky off"}</p>
         <Button onClick={save} disabled={pending}>
           {pending ? "Saving…" : "Save roles"}
         </Button>

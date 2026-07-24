@@ -93,7 +93,7 @@ export function PrefixesForm({
         <p className="eyebrow mb-3">Active prefixes</p>
         {prefixes.length === 0 ? (
           <p className="rounded-md border border-dashed border-line px-4 py-6 text-center text-sm text-ink-faint">
-            No custom prefixes — benny answers to the global default.
+            No custom prefixes. benny answers to the global default.
           </p>
         ) : (
           <ul className="flex flex-wrap gap-2">

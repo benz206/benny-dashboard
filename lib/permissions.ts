@@ -1,8 +1,9 @@
 /**
  * Discord permission helpers.
  *
- * The dashboard only cares about MANAGE_GUILD (a.k.a. "Manage Server") — the
- * gate for editing a guild's bot configuration. The bit is `0x20`.
+ * The dashboard only cares about MANAGE_GUILD (shown as "Manage Server" in
+ * Discord), the gate for editing a guild's bot configuration. The bit is
+ * `0x20`.
  *
  * Permission bitfields arrive from Discord as decimal strings because they can
  * exceed 2^53; always operate on them with BigInt, never `parseInt`.

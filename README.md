@@ -1,8 +1,8 @@
-# benny // control plane
+# benny dashboard
 
-The web dashboard for the [benny-rs](https://github.com/) Discord bot — a calm,
-fast console for configuring prefixes, moderation, the Sentinel filter, welcome
-flows, tags and more, per server.
+The web dashboard for the [benny-rs](https://github.com/) Discord bot. Configure
+prefixes, moderation, the Sentinel filter, welcome messages, tags and more, per
+server.
 
 Built with **Next.js 16** (App Router / React Server Components), **TypeScript**,
 **Tailwind CSS v4**, **Auth.js v5** (Discord), and types generated from the bot's
@@ -69,7 +69,7 @@ cp .env.example .env.local
 | ------------------------------- | ---------------------- | ----------------------------------------------------------------------- |
 | `AUTH_DISCORD_ID`               | server                 | Discord OAuth client id                                                  |
 | `AUTH_DISCORD_SECRET`           | server                 | Discord OAuth client secret                                             |
-| `AUTH_SECRET`                   | server                 | Session encryption secret — `openssl rand -hex 32`                      |
+| `AUTH_SECRET`                   | server                 | Session encryption secret. Generate with `openssl rand -hex 32`         |
 | `BENNY_API_BASE_URL`            | server                 | Bot API base **including `/api/v1`**, e.g. `http://127.0.0.1:8080/api/v1` |
 | `BENNY_API_TOKEN`               | server (**secret**)    | The bot's `dashboard_api_token`. Never exposed to the browser.          |
 | `NEXT_PUBLIC_DISCORD_CLIENT_ID` | browser (public)       | Bot application id, used only to build "invite bot" links               |
@@ -113,13 +113,13 @@ bun run gen:api
 
 1. Import the repo into Vercel (framework preset: **Next.js**).
 2. Set the environment variables under **Settings → Environment Variables**:
-   - `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET`, `AUTH_SECRET` — all environments.
-   - `BENNY_API_BASE_URL` — the publicly reachable bot API URL **including
-     `/api/v1`** (the bot binds to loopback, so expose it via a Cloudflare Tunnel
-     or reverse proxy — see the bot's `docs/dashboard-api.md`).
-   - `BENNY_API_TOKEN` — mark it **Sensitive**. This is a server secret; do **not**
+   - `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET`, `AUTH_SECRET`: all environments.
+   - `BENNY_API_BASE_URL`: the publicly reachable bot API URL **including
+     `/api/v1`**. The bot binds to loopback, so expose it via a Cloudflare Tunnel
+     or reverse proxy (see the bot's `docs/dashboard-api.md`).
+   - `BENNY_API_TOKEN`: mark it **Sensitive**. This is a server secret; do **not**
      give it a `NEXT_PUBLIC_` name.
-   - `NEXT_PUBLIC_DISCORD_CLIENT_ID` — safe to expose; used for invite links.
+   - `NEXT_PUBLIC_DISCORD_CLIENT_ID`: safe to expose, used for invite links.
 3. Add the production callback URL
    (`https://your-domain.com/api/auth/callback/discord`) to the Discord app's
    redirect URIs.
