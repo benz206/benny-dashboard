@@ -2,7 +2,7 @@
 
 import { cn } from "./cn";
 
-/** Accessible on/off toggle. Controlled — the parent owns `checked`. */
+/** Accessible on/off toggle. Controlled: the parent owns `checked`. */
 export function Switch({
   checked,
   onCheckedChange,

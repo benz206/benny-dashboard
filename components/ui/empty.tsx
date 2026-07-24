@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-/** Empty-state block: a dashed instrument frame with a centred message. */
+/** Empty state: a dashed frame around a centred message and optional action. */
 export function EmptyState({
   title,
   description,

@@ -86,7 +86,7 @@ export function MessageConfigForm({
               {kind === "welcome" ? "Greet new members" : "Send a farewell"}
             </span>
             <span className="mt-0.5 block text-[0.8125rem] text-ink-faint">
-              {enabled ? "This message is live." : "Currently disabled."}
+              {enabled ? "benny will post this message." : "Currently disabled."}
             </span>
           </span>
           <Switch checked={enabled} onCheckedChange={setEnabled} label="Enabled" />
@@ -110,7 +110,7 @@ export function MessageConfigForm({
 
         <Field
           label="Message"
-          hint="A TagScript template. Tap a token below to insert it."
+          hint="A TagScript template. Click a token below to insert it."
           aside={`${message.length} chars`}
           error={enabled && !message.trim() ? "Required while enabled." : undefined}
         >
@@ -154,7 +154,7 @@ export function MessageConfigForm({
         ) : null}
 
         <div className="flex items-center justify-between border-t border-line pt-5">
-          <p className="font-mono text-xs text-ink-faint">{enabled ? "● live" : "○ disabled"}</p>
+          <p className="font-mono text-xs text-ink-faint">{enabled ? "enabled" : "disabled"}</p>
           <Button onClick={save} disabled={pending || blocked}>
             {pending ? "Saving…" : "Save changes"}
           </Button>

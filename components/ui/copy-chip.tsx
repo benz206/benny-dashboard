@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cn } from "./cn";
 
-/** A monospace value chip that copies to the clipboard on click (for ids etc). */
+/** A monospace value that copies itself to the clipboard on click. */
 export function CopyChip({
   value,
   label,
@@ -21,7 +21,7 @@ export function CopyChip({
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
     } catch {
-      /* clipboard unavailable — no-op */
+      /* clipboard unavailable, nothing to do */
     }
   }
 

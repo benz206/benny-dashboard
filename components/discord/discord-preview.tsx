@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { Mark } from "@/components/brand/logo";
 import { renderMarkdown, renderInline } from "./markdown";
 
-/* ============================================================================
-   Discord message preview — renders what benny actually posts, in Discord's
-   own dark-theme styling, so members see the real thing before saving.
-   ============================================================================ */
+/*
+ * Renders a message the way Discord will display it, using Discord's own
+ * dark-theme colours, so the editor shows the real result before saving.
+ */
 
 type EmbedField = { name?: string; value?: string; inline?: boolean };
 type Embed = {
@@ -33,7 +33,7 @@ export function parseEmbed(raw: string | null | undefined): Embed | null {
       return v;
     }
   } catch {
-    /* invalid JSON — caller surfaces the error; preview just hides the embed */
+    /* invalid JSON: the caller surfaces the error, the preview hides the embed */
   }
   return null;
 }
@@ -277,7 +277,7 @@ export function DiscordPreview({
 
           {empty ? (
             <div style={{ color: "var(--dc-faint)", fontStyle: "italic", fontSize: "0.9375rem" }}>
-              Nothing to preview yet — type a message or add an embed.
+              Nothing to preview yet. Type a message or add an embed.
             </div>
           ) : (
             <div style={{ fontSize: "0.9375rem", color: "var(--dc-text)" }}>
@@ -291,7 +291,7 @@ export function DiscordPreview({
   );
 }
 
-/** Convenience wrapper used by the dashboard — a labelled frame around the preview. */
+/** A labelled frame around the preview, used by the dashboard forms. */
 export function PreviewFrame({
   label = "Discord preview",
   children,

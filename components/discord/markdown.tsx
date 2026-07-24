@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
-/* ============================================================================
-   Discord-flavoured markdown → React, for the message preview.
-   A pragmatic subset covering what welcome/goodbye/tag messages actually use:
-   headings, blockquotes, lists, code, bold/italic/underline/strike/spoiler,
-   masked links, mentions, and benny's TagScript placeholders.
-   ============================================================================ */
+/*
+ * Discord-flavoured markdown to React, for the message preview.
+ *
+ * Covers the subset that welcome, goodbye and tag messages use: headings,
+ * blockquotes, lists, code, bold/italic/underline/strike/spoiler, masked
+ * links, mentions, and benny's TagScript placeholders.
+ */
 
 /** Sample values substituted for placeholders so the preview reads like a real post. */
 const SAMPLE = {
@@ -35,7 +36,7 @@ function Mention({ children }: { children: ReactNode }) {
 }
 
 function Token({ children }: { children: ReactNode }) {
-  // Unknown placeholder — shown as a faint chip so it's clearly a variable.
+  // Unknown placeholder, shown as a faint chip so it reads as a variable.
   return (
     <span
       style={{
@@ -242,7 +243,7 @@ export function renderMarkdown(text: string): ReactNode {
       continue;
     }
 
-    // Plain paragraph — gather consecutive non-special lines, preserve newlines.
+    // Plain paragraph: gather consecutive non-special lines, preserve newlines.
     const para: string[] = [];
     while (
       i < lines.length &&

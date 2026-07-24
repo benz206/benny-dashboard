@@ -47,7 +47,7 @@ const dotColors: Record<DotState, string> = {
   off: "bg-ink-faint",
 };
 
-/** A small status LED. Set `pulse` for "live" indicators. */
+/** A small status dot. Set `pulse` to mark a live state. */
 export function StatusDot({
   state = "off",
   pulse = false,
@@ -57,7 +57,7 @@ export function StatusDot({
   pulse?: boolean;
   className?: string;
 }) {
-  // Armed/danger states pulse crimson; everything else pulses green.
+  // Signal and danger states pulse crimson; everything else pulses green.
   const pulseAnim =
     state === "signal" || state === "danger"
       ? "[animation:armed-pulse_2s_ease-in-out_infinite]"

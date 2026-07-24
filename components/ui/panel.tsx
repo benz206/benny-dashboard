@@ -2,9 +2,8 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * Panel — the base container of the control plane. A hairline-bordered surface
- * with an optional corner index mark in the top-right, like a labelled module
- * on an instrument rack.
+ * The base container. A bordered surface with an optional label in the
+ * top-right corner.
  */
 export function Panel({
   className,
@@ -24,7 +23,7 @@ export function Panel({
   );
 }
 
-/** Section heading: mono eyebrow + display title + optional supporting copy. */
+/** Section heading: eyebrow label, title, and optional description. */
 export function SectionHeading({
   eyebrow,
   title,

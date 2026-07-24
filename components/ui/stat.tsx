@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-/** A labelled metric readout — mono value over a tracked caption. */
+/** A labelled metric: monospace value over an optional caption. */
 export function Stat({
   label,
   value,
