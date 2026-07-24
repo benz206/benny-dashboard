@@ -15,7 +15,7 @@ export default async function GuildPickerPage() {
   const manageable = session?.guilds ?? [];
   const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID;
 
-  // Which of the user's manageable guilds is benny actually in?
+  // Which of the user's manageable guilds is benny in?
   let botGuildIds: Set<string> | null = null;
   let apiError: string | null = null;
   try {
@@ -35,9 +35,9 @@ export default async function GuildPickerPage() {
   return (
     <div className="space-y-12">
       <SectionHeading
-        eyebrow="Guild registry"
+        eyebrow="Servers"
         title="Your servers"
-        description="Servers where you hold Manage Server. Open one benny already runs in, or add benny to a new one."
+        description="Servers where you have the Manage Server permission. Open one benny is already in, or add benny to a new one."
       />
 
       {apiError ? (

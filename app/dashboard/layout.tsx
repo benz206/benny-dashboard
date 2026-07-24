@@ -9,7 +9,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const session = await requireSession();
-  const name = session.user?.name ?? "Operator";
+  const name = session.user?.name ?? "Account";
   const avatar = session.user?.image ?? null;
 
   return (
@@ -19,7 +19,7 @@ export default async function DashboardLayout({
           <Link href="/dashboard" className="flex items-center gap-3">
             <Logo />
             <span className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-ink-faint sm:inline">
-              / control plane
+              / dashboard
             </span>
           </Link>
 

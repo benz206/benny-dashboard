@@ -25,11 +25,11 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "benny // control plane",
-    template: "%s // benny",
+    default: "benny dashboard",
+    template: "%s · benny",
   },
   description:
-    "The control plane for benny — configure prefixes, moderation, sentinel, tags and more across your Discord servers.",
+    "Configure prefixes, moderation, Sentinel, tags and more for the benny Discord bot, across every server you manage.",
 };
 
 export default function RootLayout({

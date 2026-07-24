@@ -47,15 +47,15 @@ export default async function GuildOverviewPage({
       <SectionHeading
         eyebrow="Overview"
         title="Server overview"
-        description="A live snapshot of every benny module for this server. Open any panel to make changes."
+        description="The current state of every benny module for this server. Open a module to make changes."
       />
 
       {/* snapshot strip */}
       <div className="panel grid grid-cols-2 gap-6 p-6 sm:grid-cols-4">
         <Stat label="Active modules" value={`${enabledCount}/4`} sub="welcome · goodbye · logging · sentinel" />
-        <Stat label="Prefixes" value={prefixes.prefixes.length} sub={`of 15 max`} />
-        <Stat label="Autoroles" value={roles.autoroles.length} sub={`of 25 max`} />
-        <Stat label="Tags" value={tagCount ?? "—"} sub="custom responders" />
+        <Stat label="Prefixes" value={prefixes.prefixes.length} sub="of 15 max" />
+        <Stat label="Autoroles" value={roles.autoroles.length} sub="of 25 max" />
+        <Stat label="Tags" value={tagCount ?? "n/a"} sub="custom responders" />
       </div>
 
       {/* module tiles */}
@@ -87,22 +87,22 @@ export default async function GuildOverviewPage({
         </Tile>
 
         <Tile href={`${base}/welcome`} index="04" name="Welcome">
-          <Toggle on={welcome.enabled} label={welcome.enabled ? "Greeting members" : "Disabled"} />
+          <Toggle on={welcome.enabled} label={welcome.enabled ? "Enabled" : "Disabled"} />
           <Muted>{welcome.channel_id ? `→ channel ${short(welcome.channel_id)}` : "No channel set"}</Muted>
         </Tile>
 
         <Tile href={`${base}/goodbye`} index="05" name="Goodbye">
-          <Toggle on={goodbye.enabled} label={goodbye.enabled ? "Sending farewells" : "Disabled"} />
+          <Toggle on={goodbye.enabled} label={goodbye.enabled ? "Enabled" : "Disabled"} />
           <Muted>{goodbye.channel_id ? `→ channel ${short(goodbye.channel_id)}` : "No channel set"}</Muted>
         </Tile>
 
         <Tile href={`${base}/logging`} index="06" name="Logging">
-          <Toggle on={logging.enabled} label={logging.enabled ? "Streaming events" : "Disabled"} />
+          <Toggle on={logging.enabled} label={logging.enabled ? "Enabled" : "Disabled"} />
           <Muted>{logging.webhook_url ? "Webhook configured" : "No webhook set"}</Muted>
         </Tile>
 
         <Tile href={`${base}/sentinel`} index="07" name="Sentinel">
-          <Toggle on={sentinel.enabled} label={sentinel.enabled ? "Armed" : "Disabled"} live={sentinel.enabled} />
+          <Toggle on={sentinel.enabled} label={sentinel.enabled ? "Enabled" : "Disabled"} live={sentinel.enabled} />
           <div className="flex flex-wrap gap-1.5">
             {sentinel.delete_flagged ? <Badge tone="danger">deletes flagged</Badge> : null}
             {sentinel.decancer.enabled ? <Badge tone="neutral">decancer</Badge> : null}
