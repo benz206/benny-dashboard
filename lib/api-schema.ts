@@ -1121,6 +1121,654 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guilds/{gid}/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** Get the leveling config */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Leveling config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LevelsConfig"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /**
+         * Replace the leveling config
+         * @description Writes through `cogs::levels::update_config`, so the row and the cog's
+         *     in-memory config cache are updated together. `xp_min` must be at least 1
+         *     and no greater than `xp_max` (capped at 1000); `cooldown_secs` is the
+         *     per-member XP cooldown, between 1 and 3600.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LevelsConfig"];
+                };
+            };
+            responses: {
+                /** @description Stored leveling config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LevelsConfig"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/levels/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** List level role rewards (ascending by level) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Role rewards. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RewardsBody"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /**
+         * Replace the full reward set
+         * @description Replaces every reward for the guild (at most 50, one role per level),
+         *     then reloads the cog's rewards cache.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RewardsBody"];
+                };
+            };
+            responses: {
+                /** @description Stored rewards. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RewardsBody"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/levels/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** Top 25 members by XP */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Leaderboard. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Leaderboard"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/starboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** Get the starboard config */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Starboard config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StarboardConfig"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /**
+         * Replace the starboard config
+         * @description Writes through `cogs::starboard::update_config`. A `channel_id` is
+         *     required to enable the starboard, and `emoji` is matched verbatim
+         *     against the reaction, so it must be the exact emoji (unicode, or
+         *     `<:name:id>` for a custom one).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StarboardConfig"];
+                };
+            };
+            responses: {
+                /** @description Stored starboard config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StarboardConfig"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/automod": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** Get the automod and anti-raid config */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Automod config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AutomodConfig"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /**
+         * Replace the automod and anti-raid config
+         * @description Writes through `cogs::automod::update_config`. Zeroing a numeric limit
+         *     disables that filter; `timeout_secs` is clamped by the cog to 60 seconds
+         *     through 28 days and is validated to that range here.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AutomodConfig"];
+                };
+            };
+            responses: {
+                /** @description Stored automod config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AutomodConfig"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/giveaways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** List the 50 most recent giveaways with entry counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giveaways. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GiveawaysResponse"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Current playback state
+         * @description Read straight from the guild's Lavalink player — there is no database
+         *     behind this resource. A guild the bot isn't playing in returns
+         *     `connected: false` rather than a 404; `available: false` means the whole
+         *     music module is down (no Lavalink node).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Playback state. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause or resume playback */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        paused: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Playback state after the change. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip the current track */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Playback state after the change. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop playback and clear the queue */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Playback state after the change. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music/volume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the playback volume */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        volume: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Playback state after the change. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1145,6 +1793,10 @@ export interface components {
             sentinel: components["schemas"]["SentinelConfig"];
             roles: components["schemas"]["RolesConfig"];
             moderation: components["schemas"]["ModerationConfig"];
+            levels: components["schemas"]["LevelsConfig"];
+            starboard: components["schemas"]["StarboardConfig"];
+            automod: components["schemas"]["AutomodConfig"];
+            music: components["schemas"]["MusicState"];
         };
         PrefixesBody: {
             prefixes: string[];
@@ -1236,6 +1888,118 @@ export interface components {
         };
         MutesResponse: {
             mutes: components["schemas"]["Mute"][];
+        };
+        LevelsConfig: {
+            enabled: boolean;
+            /** @description Whether to post a level-up message at all. */
+            announce: boolean;
+            /** @description Where to announce. Null announces in the channel the member spoke in. */
+            levelup_channel_id?: string | null;
+            xp_min: number;
+            xp_max: number;
+            cooldown_secs: number;
+        };
+        /** @description A role granted when a member reaches `level`. */
+        Reward: {
+            level: number;
+            /** @description Role id snowflake (string). */
+            role_id: string;
+        };
+        RewardsBody: {
+            rewards: components["schemas"]["Reward"][];
+        };
+        LeaderboardEntry: {
+            rank: number;
+            user_id: string;
+            /** @description Total accumulated XP. */
+            xp: number;
+            level: number;
+            /** @description XP earned into the current level. */
+            xp_into_level: number;
+            /** @description XP the next level costs. */
+            xp_for_next: number;
+        };
+        Leaderboard: {
+            entries: components["schemas"]["LeaderboardEntry"][];
+        };
+        StarboardConfig: {
+            enabled: boolean;
+            /** @description Where starred messages are mirrored. Required to enable. */
+            channel_id?: string | null;
+            /** @description Reactions needed to post. */
+            threshold: number;
+            /** @description Matched verbatim against the reaction emoji. */
+            emoji: string;
+            /** @description Whether an author's own star counts. */
+            self_star: boolean;
+        };
+        /**
+         * @description Message filters plus anti-raid. A zeroed numeric limit disables that
+         *     filter.
+         */
+        AutomodConfig: {
+            enabled: boolean;
+            log_channel_id?: string | null;
+            anti_invite: boolean;
+            anti_link: boolean;
+            mention_limit: number;
+            spam_msgs: number;
+            spam_secs: number;
+            /** @enum {string} */
+            punishment: "delete" | "warn" | "timeout" | "kick";
+            /** @description Timeout length when `punishment` is `timeout` (60s to 28d). */
+            timeout_secs: number;
+            raid_enabled: boolean;
+            raid_joins: number;
+            raid_secs: number;
+            min_account_age_days: number;
+            /** @enum {string} */
+            raid_action: "alert" | "kick";
+        };
+        Giveaway: {
+            id: number;
+            channel_id: string;
+            message_id: string;
+            prize: string;
+            winners: number;
+            host_id: string;
+            /** @description Unix seconds. */
+            ends_at: number;
+            ended: boolean;
+            /** @description Current entry count. */
+            entries: number;
+        };
+        GiveawaysResponse: {
+            giveaways: components["schemas"]["Giveaway"][];
+        };
+        Track: {
+            title: string;
+            author: string;
+            uri?: string | null;
+            artwork_url?: string | null;
+            length_ms: number;
+            is_stream: boolean;
+            /** @description Lavalink source name */
+            source: string;
+            /** @description The Discord user who queued it, when known. */
+            requester_id?: string | null;
+        };
+        MusicState: {
+            /** @description False when the bot has no Lavalink node at all. */
+            available: boolean;
+            /** @description False when the bot is not in a voice channel in this guild. */
+            connected: boolean;
+            /** @description A track is loaded and not paused. */
+            playing: boolean;
+            paused: boolean;
+            volume: number;
+            /** @description Playhead within the current track. */
+            position_ms: number;
+            now_playing?: components["schemas"]["Track"] | null;
+            /** @description The first 100 up-next tracks. */
+            queue: components["schemas"]["Track"][];
+            /** @description Full up-next length, which may exceed `queue`. */
+            queue_length: number;
         };
     };
     responses: {

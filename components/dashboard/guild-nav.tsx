@@ -26,12 +26,22 @@ const GROUPS: Group[] = [
     ],
   },
   {
+    heading: "Engagement",
+    items: [
+      { slug: "levels", label: "Levels" },
+      { slug: "starboard", label: "Starboard" },
+      { slug: "giveaways", label: "Giveaways" },
+    ],
+  },
+  {
     heading: "Safety",
     items: [
       { slug: "sentinel", label: "Sentinel" },
+      { slug: "automod", label: "Automod" },
       { slug: "moderation", label: "Moderation" },
     ],
   },
+  { heading: "Live", items: [{ slug: "music", label: "Music" }] },
 ];
 
 export function GuildNav({ guildId }: { guildId: string }) {

@@ -37,6 +37,17 @@ export type {
   CasesResponse,
   Mute,
   MutesResponse,
+  LevelsConfig,
+  Reward,
+  RewardsBody,
+  LeaderboardEntry,
+  Leaderboard,
+  StarboardConfig,
+  AutomodConfig,
+  Giveaway,
+  GiveawaysResponse,
+  Track,
+  MusicState,
 } from "@/lib/api-schema-types";
 
 export class BennyApiError extends Error {
@@ -160,8 +171,46 @@ export const api = {
   deleteTag: (gid: string, name: string) =>
     request<void>(`${g(gid)}/tags/${encodeURIComponent(name)}`, { method: "DELETE" }),
 
+  getLevels: (gid: string) => request<Schemas["LevelsConfig"]>(`${g(gid)}/levels`),
+  putLevels: (gid: string, body: Schemas["LevelsConfig"]) =>
+    request<Schemas["LevelsConfig"]>(`${g(gid)}/levels`, { method: "PUT", body }),
+
+  getStarboard: (gid: string) => request<Schemas["StarboardConfig"]>(`${g(gid)}/starboard`),
+  putStarboard: (gid: string, body: Schemas["StarboardConfig"]) =>
+    request<Schemas["StarboardConfig"]>(`${g(gid)}/starboard`, { method: "PUT", body }),
+
+  getAutomod: (gid: string) => request<Schemas["AutomodConfig"]>(`${g(gid)}/automod`),
+  putAutomod: (gid: string, body: Schemas["AutomodConfig"]) =>
+    request<Schemas["AutomodConfig"]>(`${g(gid)}/automod`, { method: "PUT", body }),
+
+  // levels: rewards are replaced as a set; the leaderboard is read only
+  getRewards: (gid: string) => request<Schemas["RewardsBody"]>(`${g(gid)}/levels/rewards`),
+  putRewards: (gid: string, body: Schemas["RewardsBody"]) =>
+    request<Schemas["RewardsBody"]>(`${g(gid)}/levels/rewards`, { method: "PUT", body }),
+  leaderboard: (gid: string) => request<Schemas["Leaderboard"]>(`${g(gid)}/levels/leaderboard`),
+
   // moderation: read only
   cases: (gid: string, limit = 25, offset = 0) =>
     request<Schemas["CasesResponse"]>(`${g(gid)}/cases`, { query: { limit, offset } }),
   mutes: (gid: string) => request<Schemas["MutesResponse"]>(`${g(gid)}/mutes`),
+
+  // giveaways: read only
+  giveaways: (gid: string) => request<Schemas["GiveawaysResponse"]>(`${g(gid)}/giveaways`),
+
+  // music: live Lavalink state plus transport controls
+  music: (gid: string) => request<Schemas["MusicState"]>(`${g(gid)}/music`),
+  musicPause: (gid: string, paused: boolean) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/pause`, {
+      method: "POST",
+      body: { paused },
+    }),
+  musicSkip: (gid: string) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/skip`, { method: "POST" }),
+  musicStop: (gid: string) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/stop`, { method: "POST" }),
+  musicVolume: (gid: string, volume: number) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/volume`, {
+      method: "PUT",
+      body: { volume },
+    }),
 };

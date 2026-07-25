@@ -35,10 +35,30 @@ export default async function GuildOverviewPage({
     );
   }
 
-  const { prefixes, welcome, goodbye, logging, sentinel, roles, moderation } = overview;
-  const enabledCount = [welcome.enabled, goodbye.enabled, logging.enabled, sentinel.enabled].filter(
-    Boolean,
-  ).length;
+  const {
+    prefixes,
+    welcome,
+    goodbye,
+    logging,
+    sentinel,
+    roles,
+    moderation,
+    levels,
+    starboard,
+    automod,
+    music,
+  } = overview;
+
+  const toggles = [
+    welcome.enabled,
+    goodbye.enabled,
+    logging.enabled,
+    sentinel.enabled,
+    automod.enabled,
+    levels.enabled,
+    starboard.enabled,
+  ];
+  const enabledCount = toggles.filter(Boolean).length;
 
   const base = `/dashboard/${guildId}`;
 
@@ -50,9 +70,37 @@ export default async function GuildOverviewPage({
         description="The current state of every benny module for this server. Open a module to make changes."
       />
 
+      {music.connected && music.now_playing ? (
+        <Link
+          href={`${base}/music`}
+          className="group panel card-hover flex items-center gap-4 p-5"
+        >
+          <StatusDot state={music.paused ? "idle" : "signal"} pulse={!music.paused} />
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow text-signal-deep">
+              {music.paused ? "Paused" : "Now playing"}
+            </p>
+            <p className="mt-1 truncate text-sm text-ink-bright">
+              {music.now_playing.title}
+              <span className="text-ink-faint"> — {music.now_playing.author}</span>
+            </p>
+          </div>
+          <span className="shrink-0 font-mono text-xs text-ink-faint">
+            {music.queue_length > 0 ? `+${music.queue_length} queued` : "last track"}
+          </span>
+          <span className="text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-signal">
+            →
+          </span>
+        </Link>
+      ) : null}
+
       {/* snapshot strip */}
       <div className="panel grid grid-cols-2 gap-6 p-6 sm:grid-cols-4">
-        <Stat label="Active modules" value={`${enabledCount}/4`} sub="welcome · goodbye · logging · sentinel" />
+        <Stat
+          label="Active modules"
+          value={`${enabledCount}/${toggles.length}`}
+          sub="welcome · goodbye · logging · sentinel · automod · levels · starboard"
+        />
         <Stat label="Prefixes" value={prefixes.prefixes.length} sub="of 15 max" />
         <Stat label="Autoroles" value={roles.autoroles.length} sub="of 25 max" />
         <Stat label="Tags" value={tagCount ?? "n/a"} sub="custom responders" />
@@ -109,9 +157,61 @@ export default async function GuildOverviewPage({
           </div>
         </Tile>
 
-        <Tile href={`${base}/moderation`} index="08" name="Moderation">
+        <Tile href={`${base}/automod`} index="08" name="Automod">
+          <Toggle
+            on={automod.enabled}
+            label={automod.enabled ? `Enabled · ${automod.punishment}` : "Disabled"}
+            live={automod.enabled}
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {automod.anti_invite ? <Badge tone="neutral">invites</Badge> : null}
+            {automod.anti_link ? <Badge tone="neutral">links</Badge> : null}
+            {automod.raid_enabled ? <Badge tone="danger">anti-raid</Badge> : null}
+          </div>
+        </Tile>
+
+        <Tile href={`${base}/moderation`} index="09" name="Moderation">
           <Toggle on={Boolean(moderation.mute_role_id)} label={moderation.mute_role_id ? "Mute role set" : "No mute role"} />
           <Muted>Cases &amp; active mutes</Muted>
+        </Tile>
+
+        <Tile href={`${base}/levels`} index="10" name="Levels">
+          <Toggle on={levels.enabled} label={levels.enabled ? "Enabled" : "Disabled"} />
+          <Muted>
+            {levels.xp_min}–{levels.xp_max} xp every {levels.cooldown_secs}s
+          </Muted>
+        </Tile>
+
+        <Tile href={`${base}/starboard`} index="11" name="Starboard">
+          <Toggle on={starboard.enabled} label={starboard.enabled ? "Enabled" : "Disabled"} />
+          <Muted>
+            {starboard.emoji} × {starboard.threshold}
+            {starboard.channel_id ? ` → channel ${short(starboard.channel_id)}` : " · no channel"}
+          </Muted>
+        </Tile>
+
+        <Tile href={`${base}/giveaways`} index="12" name="Giveaways">
+          <Row label="Entries and winners" />
+          <Muted>Started with /giveaway</Muted>
+        </Tile>
+
+        <Tile href={`${base}/music`} index="13" name="Music">
+          <Toggle
+            on={music.connected}
+            label={
+              !music.available
+                ? "Unavailable"
+                : music.connected
+                  ? music.paused
+                    ? "Paused"
+                    : "Playing"
+                  : "Not in voice"
+            }
+            live={music.playing}
+          />
+          <Muted>
+            {music.now_playing ? music.now_playing.title : "Nothing loaded"}
+          </Muted>
         </Tile>
       </div>
     </div>
