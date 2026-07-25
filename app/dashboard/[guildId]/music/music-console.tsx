@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty";
 import { cn } from "@/components/ui/cn";
+import type { ActionResult } from "@/lib/action-result";
 import type { MusicState, Track } from "@/lib/api-schema-types";
 
 /** How often the console re-reads the player. */
@@ -57,7 +58,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
     return () => clearInterval(id);
   }, [state.playing, state.now_playing]);
 
-  function run(action: () => Promise<{ ok: true; data: MusicState } | { ok: false; error: string }>) {
+  function run(action: () => Promise<ActionResult<MusicState>>) {
     setError(null);
     startTransition(async () => {
       const res = await action();
