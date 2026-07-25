@@ -1,8 +1,9 @@
 # benny dashboard
 
 The web dashboard for the [benny-rs](https://github.com/) Discord bot. Configure
-prefixes, moderation, the Sentinel filter, welcome messages, tags and more, per
-server.
+prefixes, roles, tags, welcome/goodbye messages, logging, Sentinel, automod,
+moderation, leveling, the starboard and giveaways per server — and watch what
+the bot is playing, live.
 
 Built with **Next.js 16** (App Router / React Server Components), **TypeScript**,
 **Tailwind CSS v4**, **Auth.js v5** (Discord), and types generated from the bot's
@@ -141,7 +142,11 @@ app/
       page.tsx                    overview
       prefixes/ roles/ tags/      general config
       welcome/ goodbye/ logging/  messages
-      sentinel/ moderation/       safety (moderation = cases + mutes, read-only)
+      levels/ starboard/          engagement (levels = config + rewards + leaderboard)
+      giveaways/                  engagement, read-only
+      sentinel/ automod/          safety
+      moderation/                 safety (cases + mutes, read-only)
+      music/                      live playback state + transport controls
 components/
   ui/                             design-system primitives
   dashboard/                      dashboard-specific composites
@@ -153,5 +158,9 @@ lib/
   permissions.ts   MANAGE_GUILD bit helper
   actions.ts       mutation wrapper (authz + error normalisation + revalidate)
 middleware.ts      gates /dashboard/**
-openapi/           vendored bot spec + generated types
+openapi/           vendored bot spec (mirrors the bot's docs/openapi.yaml)
 ```
+
+`openapi/benny-api.yaml` is a byte-for-byte copy of `docs/openapi.yaml` in the
+benny-rs repo. When the bot's API changes, update both files and re-run
+`bun run gen:api` — `lib/api-schema.ts` is generated, never hand-edited.

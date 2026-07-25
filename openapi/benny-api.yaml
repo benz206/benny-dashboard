@@ -20,6 +20,9 @@ info:
     **IDs.** Every Discord snowflake is represented as a **string** in both
     requests and responses (JSON numbers lose precision above 2^53).
 
+    **Source of truth.** This file is mirrored byte-for-byte as
+    `docs/openapi.yaml` in the benny-rs repo. Change both copies together.
+
     **Out of scope for v1 (planned).** Per-user resources — reminders
     (`reminders_reminders`) and user settings (`settings_users`: timezone,
     patron level, blacklist) — are not exposed yet. They are planned for a
