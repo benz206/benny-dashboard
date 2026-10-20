@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { requireSession } from "@/lib/guards";
-import { Logo } from "@/components/brand/logo";
-import { SignOutButton } from "@/components/auth/auth-buttons";
+import { api } from "@/lib/api";
+import { Sidebar } from "@/components/dashboard/sidebar";
 
 export default async function DashboardLayout({
   children,
@@ -12,41 +11,22 @@ export default async function DashboardLayout({
   const name = session.user?.name ?? "Account";
   const avatar = session.user?.image ?? null;
 
+  const botGuildIds = await api
+    .guildIds()
+    .then(({ guild_ids }) => new Set(guild_ids))
+    .catch(() => null);
+  const guilds = session.guilds
+    .filter((g) => !botGuildIds || botGuildIds.has(g.id))
+    .map(({ id, name, icon, owner }) => ({ id, name, icon, owner }));
+
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/60 glass">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <Logo />
-            <span className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-ink-faint sm:inline">
-              / dashboard
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-3">
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={avatar}
-                  alt=""
-                  width={26}
-                  height={26}
-                  className="size-6.5 rounded-full"
-                />
-              ) : (
-                <span className="grid size-6.5 place-items-center rounded-full bg-surface-2 font-mono text-xs text-ink-muted">
-                  {name.slice(0, 1).toUpperCase()}
-                </span>
-              )}
-              <span className="max-w-32 truncate text-sm text-ink">{name}</span>
-            </div>
-            <SignOutButton />
-          </div>
+    <div className="min-h-full lg:flex">
+      <Sidebar guilds={guilds} user={{ name, avatar }} />
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          {children}
         </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">{children}</main>
+      </main>
     </div>
   );
 }
