@@ -8,6 +8,7 @@ import { Badge, StatusDot } from "@/components/ui/badge";
 import { Stat } from "@/components/ui/stat";
 import { Callout } from "@/components/ui/callout";
 import { MODULE_GROUPS } from "@/components/dashboard/modules";
+import { ChannelName } from "@/components/dashboard/directory";
 
 export default async function GuildOverviewPage({
   params,
@@ -93,11 +94,11 @@ export default async function GuildOverviewPage({
     },
     welcome: {
       status: enabled(welcome.enabled),
-      detail: welcome.channel_id ? `Posts to channel ${short(welcome.channel_id)}` : "No channel set",
+      detail: welcome.channel_id ? <>Posts to <ChannelName id={welcome.channel_id} /></> : "No channel set",
     },
     goodbye: {
       status: enabled(goodbye.enabled),
-      detail: goodbye.channel_id ? `Posts to channel ${short(goodbye.channel_id)}` : "No channel set",
+      detail: goodbye.channel_id ? <>Posts to <ChannelName id={goodbye.channel_id} /></> : "No channel set",
     },
     logging: {
       status: enabled(logging.enabled),
@@ -109,11 +110,22 @@ export default async function GuildOverviewPage({
     },
     starboard: {
       status: enabled(starboard.enabled),
-      detail: `${starboard.emoji} × ${starboard.threshold}${starboard.channel_id ? ` into channel ${short(starboard.channel_id)}` : " · no channel"}`,
+      detail: (
+        <>
+          {starboard.emoji} × {starboard.threshold}
+          {starboard.channel_id ? (
+            <>
+              {" "}into <ChannelName id={starboard.channel_id} />
+            </>
+          ) : (
+            " · no channel"
+          )}
+        </>
+      ),
     },
     giveaways: {
-      status: { on: false, label: "Read only" },
-      detail: "Entries and winners, started with /giveaway",
+      status: { on: false, label: "Manual" },
+      detail: "Started with /giveaway, ended early from here",
     },
     sentinel: {
       status: enabled(sentinel.enabled),
@@ -131,7 +143,7 @@ export default async function GuildOverviewPage({
     },
     moderation: {
       status: { on: Boolean(moderation.mute_role_id), label: moderation.mute_role_id ? "Mute role set" : "No mute role" },
-      detail: "Case log and active mutes",
+      detail: "Case log, warn policy and active infractions",
     },
     music: {
       status: {
@@ -230,10 +242,6 @@ type Status = { on: boolean; label: string; live?: boolean };
 
 function enabled(on: boolean): Status {
   return { on, label: on ? "Enabled" : "Disabled" };
-}
-
-function short(id: string) {
-  return `…${id.slice(-4)}`;
 }
 
 function StatusPill({ status }: { status: Status }) {

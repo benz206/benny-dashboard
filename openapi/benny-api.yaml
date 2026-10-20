@@ -45,9 +45,9 @@ tags:
   - name: tags
     description: Per-guild custom tags (CRUD).
   - name: moderation
-    description: Read-only moderation views.
+    description: The case log and active timed infractions.
   - name: features
-    description: Feature-module config (leveling, starboard, automod) and their read-only views.
+    description: Feature-module config (leveling, starboard, automod) and the views and actions around them.
   - name: music
     description: Live Lavalink playback state and transport controls.
 
@@ -165,6 +165,24 @@ paths:
         "429": { $ref: "#/components/responses/TooManyRequests" }
 
   # ---- config: prefixes --------------------------------------------------
+  /api/v1/guilds/{gid}/directory:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    get:
+      tags: [guilds]
+      summary: List the guild's channels and roles
+      description: |
+        Read from serenity's cache, so the dashboard can show names instead of
+        ids. Channels are sorted by position; roles highest first, without
+        @everyone.
+      responses:
+        "200":
+          description: Channels and roles.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Directory" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/guilds/{gid}/prefixes:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
     get:
@@ -411,6 +429,42 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/v1/guilds/{gid}/moderation/warnings:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    get:
+      tags: [config]
+      summary: Get the warn escalation policy
+      responses:
+        "200":
+          description: Warn policy. A threshold of 0 means escalation is off.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WarnPolicy" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [config]
+      summary: Set the warn escalation policy
+      description: |
+        Upserts `mod_config.warn_threshold`, `warn_action` and
+        `warn_timeout_secs`, as `/warnings set` does. Threshold is 0-50 (0
+        turns escalation off), action is `timeout`, `kick` or `ban`, and
+        `timeout_secs` is 1-2419200. Read from the DB per warn; no cache.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WarnPolicy" }
+      responses:
+        "200":
+          description: Stored warn policy.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WarnPolicy" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   # ---- tags --------------------------------------------------------------
   /api/v1/guilds/{gid}/tags:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -495,7 +549,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
-  # ---- moderation (read-only) --------------------------------------------
+  # ---- moderation --------------------------------------------------------
   /api/v1/guilds/{gid}/cases:
     parameters:
       - { $ref: "#/components/parameters/Gid" }
@@ -519,19 +573,71 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/v1/guilds/{gid}/cases/{number}:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - { $ref: "#/components/parameters/CaseNumber" }
+    patch:
+      tags: [moderation]
+      summary: Change a case's reason
+      description: Same as the `reason` command. The reason must not be blank.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PatchCase" }
+      responses:
+        "200":
+          description: The updated case.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Case" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [moderation]
+      summary: Delete a case
+      description: |
+        Same as the `delcase` command: removes the case and any scheduled
+        expiry tied to it, so a deleted temp-mute or temp-ban is never lifted
+        automatically.
+      responses:
+        "204": { description: Deleted. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/guilds/{gid}/mutes:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
     get:
       tags: [moderation]
-      summary: List active timed mutes
+      summary: List active timed infractions
+      description: Every `mod_timed` row (temp-mutes, temp-bans and timeouts), oldest case first.
       responses:
         "200":
-          description: Active mutes.
+          description: Active timed infractions.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/MutesResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/guilds/{gid}/mutes/{number}/lift:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - { $ref: "#/components/parameters/CaseNumber" }
+    post:
+      tags: [moderation]
+      summary: Lift a temp-mute or temp-ban early
+      description: |
+        Moves the infraction's expiry to now. The moderation sweeper (every
+        30s) then removes the mute role or the ban and closes the case.
+        Timeouts return 409: the sweeper doesn't clear a Discord timeout.
+      responses:
+        "202": { description: Scheduled to lift on the next sweep. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   # ---- features: leveling ------------------------------------------------
   /api/v1/guilds/{gid}/levels:
@@ -619,6 +725,51 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ---- features: starboard -----------------------------------------------
+  /api/v1/guilds/{gid}/levels/users:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    delete:
+      tags: [features]
+      summary: Reset every member's XP
+      description: Deletes all `levels_users` rows for the guild. Reward roles already granted are kept.
+      responses:
+        "204": { description: Reset. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/guilds/{gid}/levels/users/{uid}:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - name: uid
+        in: path
+        required: true
+        schema: { type: string }
+        description: Member id (snowflake as a string).
+    put:
+      tags: [features]
+      summary: Set a member's total XP
+      description: Upserts the member's `levels_users` row. Reward roles are not re-synced until they next earn XP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/XpBody" }
+      responses:
+        "200":
+          description: The member's XP and the level it works out to.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberXp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [features]
+      summary: Reset a member's XP
+      responses:
+        "204": { description: Reset. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/guilds/{gid}/starboard:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
     get:
@@ -656,6 +807,29 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ---- features: automod -------------------------------------------------
+  /api/v1/guilds/{gid}/starboard/posts:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - name: limit
+        in: query
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      - name: offset
+        in: query
+        required: false
+        schema: { type: integer, minimum: 0, default: 0 }
+    get:
+      tags: [features]
+      summary: List starboard posts, most stars first (paginated)
+      responses:
+        "200":
+          description: Starboard posts page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StarboardPosts" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/guilds/{gid}/automod:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
     get:
@@ -691,7 +865,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
-  # ---- features: giveaways (read-only) -----------------------------------
+  # ---- features: giveaways ----------------------------------------------
   /api/v1/guilds/{gid}/giveaways:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
     get:
@@ -705,6 +879,26 @@ paths:
               schema: { $ref: "#/components/schemas/GiveawaysResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/guilds/{gid}/giveaways/{id}/end:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+        description: Giveaway id.
+    post:
+      tags: [features]
+      summary: End a giveaway early
+      description: |
+        Same as `/giveaway end`: moves `ends_at` into the past, and the
+        giveaway sweeper (every 30s) draws the winners and edits the message.
+      responses:
+        "202": { description: Scheduled to end on the next sweep. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   # ---- music -------------------------------------------------------------
   /api/v1/guilds/{gid}/music:
@@ -826,6 +1020,12 @@ components:
       required: true
       schema: { type: string }
       description: Guild id (snowflake as a string). 404 if the bot isn't in it.
+    CaseNumber:
+      name: number
+      in: path
+      required: true
+      schema: { type: integer }
+      description: Case number within the guild.
 
   responses:
     BadRequest:
@@ -912,6 +1112,37 @@ components:
           automod,
           music,
         ]
+
+    DirectoryChannel:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [text, announcement, voice, stage, category, forum, other] }
+        parent_id: { type: [string, "null"], description: Category id. }
+        position: { type: integer }
+      required: [id, name, kind, parent_id, position]
+
+    DirectoryRole:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        color: { type: integer, description: RGB as an integer; 0 means no colour. }
+        position: { type: integer }
+        managed: { type: boolean, description: Owned by an integration and can't be assigned. }
+      required: [id, name, color, position, managed]
+
+    Directory:
+      type: object
+      properties:
+        channels:
+          type: array
+          items: { $ref: "#/components/schemas/DirectoryChannel" }
+        roles:
+          type: array
+          items: { $ref: "#/components/schemas/DirectoryRole" }
+      required: [channels, roles]
 
     PrefixesBody:
       type: object
@@ -1051,6 +1282,20 @@ components:
         offset: { type: integer }
       required: [cases, limit, offset]
 
+    PatchCase:
+      type: object
+      properties:
+        reason: { type: string, minLength: 1 }
+      required: [reason]
+
+    WarnPolicy:
+      type: object
+      properties:
+        threshold: { type: integer, minimum: 0, maximum: 50, description: Active warns before the action. 0 turns escalation off. }
+        action: { type: string, enum: [timeout, kick, ban] }
+        timeout_secs: { type: integer, minimum: 1, maximum: 2419200, description: Timeout length when action is timeout. }
+      required: [threshold, action, timeout_secs]
+
     Mute:
       type: object
       properties:
@@ -1133,6 +1378,40 @@ components:
           description: Matched verbatim against the reaction emoji.
         self_star: { type: boolean, description: Whether an author's own star counts. }
       required: [enabled, threshold, emoji, self_star]
+
+    StarboardPost:
+      type: object
+      properties:
+        message_id: { type: string, description: The original message. }
+        starboard_message_id: { type: string, description: The copy in the starboard channel. }
+        star_count: { type: integer }
+      required: [message_id, starboard_message_id, star_count]
+
+    StarboardPosts:
+      type: object
+      properties:
+        posts:
+          type: array
+          items: { $ref: "#/components/schemas/StarboardPost" }
+        limit: { type: integer }
+        offset: { type: integer }
+      required: [posts, limit, offset]
+
+    XpBody:
+      type: object
+      properties:
+        xp: { type: integer, minimum: 0, description: New total XP. }
+      required: [xp]
+
+    MemberXp:
+      type: object
+      properties:
+        user_id: { type: string }
+        xp: { type: integer }
+        level: { type: integer }
+        xp_into_level: { type: integer }
+        xp_for_next: { type: integer }
+      required: [user_id, xp, level, xp_into_level, xp_for_next]
 
     AutomodConfig:
       type: object

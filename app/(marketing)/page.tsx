@@ -33,7 +33,7 @@ const HIGHLIGHTS = [
 ];
 
 const HERO_EMBED = {
-  color: 0xcba6f7,
+  color: 0xf38ba8,
   title: "Server rules",
   description:
     "• Be decent to each other\n• Keep it on-topic\n• **Sentinel** is on, so flagged messages get removed",

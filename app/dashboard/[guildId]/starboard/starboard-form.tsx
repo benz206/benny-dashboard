@@ -5,7 +5,8 @@ import { saveStarboard } from "./actions";
 import { isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { Input, MonoInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -76,15 +77,13 @@ export function StarboardForm({
         <div className="rule-fade" />
 
         <Field
-          label="Starboard channel id"
+          label="Starboard channel"
           hint="Where starred messages are posted."
           error={channelError ?? undefined}
         >
-          <MonoInput
+          <ChannelPicker
             value={channel}
-            onChange={(e) => setChannel(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            onChange={setChannel}
           />
         </Field>
 

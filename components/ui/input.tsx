@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
 
 const control =
@@ -27,6 +27,19 @@ export function MonoInput({ className, ...props }: InputHTMLAttributes<HTMLInput
       className={cn(control, "h-9 font-mono text-[0.8125rem]", className)}
       spellCheck={false}
       autoComplete="off"
+      {...props}
+    />
+  );
+}
+
+export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={cn(
+        control,
+        "h-9 appearance-none bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237f849c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 6.5 3 3 3-3'/%3E%3C/svg%3E\")] bg-[position:right_0.5rem_center] bg-no-repeat pr-8",
+        className,
+      )}
       {...props}
     />
   );

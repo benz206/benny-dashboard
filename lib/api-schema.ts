@@ -285,6 +285,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guilds/{gid}/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List the guild's channels and roles
+         * @description Read from serenity's cache, so the dashboard can show names instead of
+         *     ids. Channels are sorted by position; roles highest first, without
+         *     @everyone.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Channels and roles. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Directory"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guilds/{gid}/prefixes": {
         parameters: {
             query?: never;
@@ -835,6 +884,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guilds/{gid}/moderation/warnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** Get the warn escalation policy */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Warn policy. A threshold of 0 means escalation is off. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WarnPolicy"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /**
+         * Set the warn escalation policy
+         * @description Upserts `mod_config.warn_threshold`, `warn_action` and
+         *     `warn_timeout_secs`, as `/warnings set` does. Threshold is 0-50 (0
+         *     turns escalation off), action is `timeout`, `kick` or `ban`, and
+         *     `timeout_secs` is 1-2419200. Read from the DB per warn; no cache.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WarnPolicy"];
+                };
+            };
+            responses: {
+                /** @description Stored warn policy. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WarnPolicy"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guilds/{gid}/tags": {
         parameters: {
             query?: never;
@@ -1077,6 +1206,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guilds/{gid}/cases/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+                /** @description Case number within the guild. */
+                number: components["parameters"]["CaseNumber"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a case
+         * @description Same as the `delcase` command: removes the case and any scheduled
+         *     expiry tied to it, so a deleted temp-mute or temp-ban is never lifted
+         *     automatically.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Case number within the guild. */
+                    number: components["parameters"]["CaseNumber"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change a case's reason
+         * @description Same as the `reason` command. The reason must not be blank.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Case number within the guild. */
+                    number: components["parameters"]["CaseNumber"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PatchCase"];
+                };
+            };
+            responses: {
+                /** @description The updated case. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Case"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        trace?: never;
+    };
     "/api/v1/guilds/{gid}/mutes": {
         parameters: {
             query?: never;
@@ -1087,7 +1302,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List active timed mutes */
+        /**
+         * List active timed infractions
+         * @description Every `mod_timed` row (temp-mutes, temp-bans and timeouts), oldest case first.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1100,7 +1318,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Active mutes. */
+                /** @description Active timed infractions. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1115,6 +1333,58 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/mutes/{number}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+                /** @description Case number within the guild. */
+                number: components["parameters"]["CaseNumber"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lift a temp-mute or temp-ban early
+         * @description Moves the infraction's expiry to now. The moderation sweeper (every
+         *     30s) then removes the mute role or the ban and closes the case.
+         *     Timeouts return 409: the sweeper doesn't clear a Discord timeout.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Case number within the guild. */
+                    number: components["parameters"]["CaseNumber"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scheduled to lift on the next sweep. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1323,6 +1593,132 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guilds/{gid}/levels/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Reset every member's XP
+         * @description Deletes all `levels_users` rows for the guild. Reward roles already granted are kept.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reset. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/levels/users/{uid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+                /** @description Member id (snowflake as a string). */
+                uid: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a member's total XP
+         * @description Upserts the member's `levels_users` row. Reward roles are not re-synced until they next earn XP.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Member id (snowflake as a string). */
+                    uid: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["XpBody"];
+                };
+            };
+            responses: {
+                /** @description The member's XP and the level it works out to. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MemberXp"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        /** Reset a member's XP */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Member id (snowflake as a string). */
+                    uid: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reset. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guilds/{gid}/starboard": {
         parameters: {
             query?: never;
@@ -1396,6 +1792,56 @@ export interface paths {
                 404: components["responses"]["NotFound"];
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/starboard/posts": {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** List starboard posts, most stars first (paginated) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Starboard posts page. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StarboardPosts"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1520,6 +1966,57 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/giveaways/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+                /** @description Giveaway id. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a giveaway early
+         * @description Same as `/giveaway end`: moves `ends_at` into the past, and the
+         *     giveaway sweeper (every 30s) draws the winners and edits the message.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Giveaway id. */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scheduled to end on the next sweep. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1798,6 +2295,28 @@ export interface components {
             automod: components["schemas"]["AutomodConfig"];
             music: components["schemas"]["MusicState"];
         };
+        DirectoryChannel: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "text" | "announcement" | "voice" | "stage" | "category" | "forum" | "other";
+            /** @description Category id. */
+            parent_id: string | null;
+            position: number;
+        };
+        DirectoryRole: {
+            id: string;
+            name: string;
+            /** @description RGB as an integer; 0 means no colour. */
+            color: number;
+            position: number;
+            /** @description Owned by an integration and can't be assigned. */
+            managed: boolean;
+        };
+        Directory: {
+            channels: components["schemas"]["DirectoryChannel"][];
+            roles: components["schemas"]["DirectoryRole"][];
+        };
         PrefixesBody: {
             prefixes: string[];
         };
@@ -1879,6 +2398,17 @@ export interface components {
             limit: number;
             offset: number;
         };
+        PatchCase: {
+            reason: string;
+        };
+        WarnPolicy: {
+            /** @description Active warns before the action. 0 turns escalation off. */
+            threshold: number;
+            /** @enum {string} */
+            action: "timeout" | "kick" | "ban";
+            /** @description Timeout length when action is timeout. */
+            timeout_secs: number;
+        };
         Mute: {
             case_number: number;
             user_id: string;
@@ -1932,6 +2462,29 @@ export interface components {
             emoji: string;
             /** @description Whether an author's own star counts. */
             self_star: boolean;
+        };
+        StarboardPost: {
+            /** @description The original message. */
+            message_id: string;
+            /** @description The copy in the starboard channel. */
+            starboard_message_id: string;
+            star_count: number;
+        };
+        StarboardPosts: {
+            posts: components["schemas"]["StarboardPost"][];
+            limit: number;
+            offset: number;
+        };
+        XpBody: {
+            /** @description New total XP. */
+            xp: number;
+        };
+        MemberXp: {
+            user_id: string;
+            xp: number;
+            level: number;
+            xp_into_level: number;
+            xp_for_next: number;
         };
         /**
          * @description Message filters plus anti-raid. A zeroed numeric limit disables that
@@ -2061,6 +2614,8 @@ export interface components {
     parameters: {
         /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
         Gid: string;
+        /** @description Case number within the guild. */
+        CaseNumber: number;
     };
     requestBodies: never;
     headers: never;

@@ -5,7 +5,8 @@ import { saveLevels, saveRewards } from "./actions";
 import { LIMITS, isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { Input, MonoInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { ChannelPicker, RoleName, RolePicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -89,15 +90,14 @@ export function LevelsForm({
         </label>
 
         <Field
-          label="Level-up channel id"
+          label="Level-up channel"
           hint="Optional. Leave empty to announce in whichever channel the member spoke in."
           error={channelError ?? undefined}
         >
-          <MonoInput
+          <ChannelPicker
             value={channel}
-            onChange={(e) => setChannel(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            onChange={setChannel}
+            noneLabel="Same channel as the message"
           />
         </Field>
       </Panel>
@@ -208,7 +208,7 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
 
       <Field
         label="Add a reward"
-        hint="Right-click a role → Copy ID. benny needs its own role above the reward role to grant it."
+        hint="benny needs its own role above the reward role to grant it."
         aside={`${rewards.length} / ${LIMITS.levelRewards}`}
         error={error ?? undefined}
       >
@@ -225,21 +225,15 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
             aria-label="Reward level"
             className="w-24 shrink-0"
           />
-          <MonoInput
+          <RolePicker
             value={roleId}
-            onChange={(e) => {
-              setRoleId(e.target.value);
+            onChange={(v) => {
+              setRoleId(v);
               if (error) setError(null);
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                add();
-              }
-            }}
-            placeholder="123456789012345678"
-            inputMode="numeric"
-            aria-label="Reward role id"
+            exclude={rewards.map((r) => r.role_id)}
+            noneLabel="Select a role"
+            aria-label="Reward role"
           />
           <Button
             type="button"
@@ -267,7 +261,9 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
                 <span className="font-mono text-xs tabular-nums text-ink-faint">
                   lvl {r.level}
                 </span>
-                <code className="font-mono text-sm text-ink">{r.role_id}</code>
+                <span className="text-sm">
+                  <RoleName id={r.role_id} />
+                </span>
               </span>
               <button
                 type="button"

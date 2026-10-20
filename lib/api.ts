@@ -21,6 +21,9 @@ export type {
   Stats,
   GuildList,
   GuildOverview,
+  Directory,
+  DirectoryChannel,
+  DirectoryRole,
   PrefixesBody,
   MessageConfig,
   LoggingConfig,
@@ -29,6 +32,7 @@ export type {
   DecancerConfig,
   RolesConfig,
   ModerationConfig,
+  WarnPolicy,
   TagResponse,
   TagList,
   CreateTag,
@@ -42,7 +46,10 @@ export type {
   RewardsBody,
   LeaderboardEntry,
   Leaderboard,
+  MemberXp,
   StarboardConfig,
+  StarboardPost,
+  StarboardPosts,
   AutomodConfig,
   Giveaway,
   GiveawaysResponse,
@@ -127,6 +134,7 @@ export const api = {
   stats: () => request<Schemas["Stats"]>("/stats"),
   guildIds: () => request<Schemas["GuildList"]>("/guilds"),
   overview: (gid: string) => request<Schemas["GuildOverview"]>(g(gid)),
+  directory: (gid: string) => request<Schemas["Directory"]>(`${g(gid)}/directory`),
 
   // config: read and replace
   getPrefixes: (gid: string) => request<Schemas["PrefixesBody"]>(`${g(gid)}/prefixes`),
@@ -156,6 +164,10 @@ export const api = {
   getModeration: (gid: string) => request<Schemas["ModerationConfig"]>(`${g(gid)}/moderation`),
   putModeration: (gid: string, body: Schemas["ModerationConfig"]) =>
     request<Schemas["ModerationConfig"]>(`${g(gid)}/moderation`, { method: "PUT", body }),
+  getWarnPolicy: (gid: string) =>
+    request<Schemas["WarnPolicy"]>(`${g(gid)}/moderation/warnings`),
+  putWarnPolicy: (gid: string, body: Schemas["WarnPolicy"]) =>
+    request<Schemas["WarnPolicy"]>(`${g(gid)}/moderation/warnings`, { method: "PUT", body }),
 
   // tags: full CRUD
   listTags: (gid: string) => request<Schemas["TagList"]>(`${g(gid)}/tags`),
@@ -183,19 +195,37 @@ export const api = {
   putAutomod: (gid: string, body: Schemas["AutomodConfig"]) =>
     request<Schemas["AutomodConfig"]>(`${g(gid)}/automod`, { method: "PUT", body }),
 
-  // levels: rewards are replaced as a set; the leaderboard is read only
+  // levels: rewards are replaced as a set; member XP can be set or reset
   getRewards: (gid: string) => request<Schemas["RewardsBody"]>(`${g(gid)}/levels/rewards`),
   putRewards: (gid: string, body: Schemas["RewardsBody"]) =>
     request<Schemas["RewardsBody"]>(`${g(gid)}/levels/rewards`, { method: "PUT", body }),
   leaderboard: (gid: string) => request<Schemas["Leaderboard"]>(`${g(gid)}/levels/leaderboard`),
+  setMemberXp: (gid: string, uid: string, xp: number) =>
+    request<Schemas["MemberXp"]>(`${g(gid)}/levels/users/${encodeURIComponent(uid)}`, {
+      method: "PUT",
+      body: { xp },
+    }),
+  resetMemberXp: (gid: string, uid: string) =>
+    request<void>(`${g(gid)}/levels/users/${encodeURIComponent(uid)}`, { method: "DELETE" }),
+  resetAllXp: (gid: string) => request<void>(`${g(gid)}/levels/users`, { method: "DELETE" }),
 
-  // moderation: read only
+  starboardPosts: (gid: string, limit = 25, offset = 0) =>
+    request<Schemas["StarboardPosts"]>(`${g(gid)}/starboard/posts`, { query: { limit, offset } }),
+
+  // moderation: case log and timed infractions
   cases: (gid: string, limit = 25, offset = 0) =>
     request<Schemas["CasesResponse"]>(`${g(gid)}/cases`, { query: { limit, offset } }),
+  patchCase: (gid: string, n: number, reason: string) =>
+    request<Schemas["Case"]>(`${g(gid)}/cases/${n}`, { method: "PATCH", body: { reason } }),
+  deleteCase: (gid: string, n: number) =>
+    request<void>(`${g(gid)}/cases/${n}`, { method: "DELETE" }),
   mutes: (gid: string) => request<Schemas["MutesResponse"]>(`${g(gid)}/mutes`),
+  liftMute: (gid: string, n: number) =>
+    request<void>(`${g(gid)}/mutes/${n}/lift`, { method: "POST" }),
 
-  // giveaways: read only
   giveaways: (gid: string) => request<Schemas["GiveawaysResponse"]>(`${g(gid)}/giveaways`),
+  endGiveaway: (gid: string, id: number) =>
+    request<void>(`${g(gid)}/giveaways/${id}/end`, { method: "POST" }),
 
   // music: live Lavalink state plus transport controls
   music: (gid: string) => request<Schemas["MusicState"]>(`${g(gid)}/music`),

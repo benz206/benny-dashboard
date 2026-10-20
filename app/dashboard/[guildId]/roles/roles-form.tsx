@@ -5,7 +5,7 @@ import { saveRoles } from "./actions";
 import { LIMITS, isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { MonoInput } from "@/components/ui/input";
+import { RoleName, RolePicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -75,27 +75,21 @@ export function RolesForm({
 
       <Field
         label="Add an autorole"
-        hint="Roles granted automatically when a member joins. Right-click a role → Copy ID."
+        hint="Roles granted automatically when a member joins."
         aside={`${autoroles.length} / ${LIMITS.autoroles}`}
         error={error ?? undefined}
       >
         <div className="flex gap-2">
-          <MonoInput
+          <RolePicker
             value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
+            onChange={(v) => {
+              setDraft(v);
               if (error) setError(null);
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                add();
-              }
-            }}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            exclude={autoroles}
+            noneLabel="Select a role"
             disabled={atCap}
-            aria-label="New role id"
+            aria-label="New autorole"
           />
           <Button type="button" variant="secondary" onClick={add} disabled={atCap || !draft.trim()}>
             Add
@@ -116,7 +110,9 @@ export function RolesForm({
                 key={r}
                 className="flex items-center justify-between rounded-md border border-line bg-canvas py-2 pl-3 pr-2"
               >
-                <code className="font-mono text-sm text-ink">{r}</code>
+                <span className="min-w-0 text-sm">
+                  <RoleName id={r} />
+                </span>
                 <button
                   type="button"
                   onClick={() => remove(r)}

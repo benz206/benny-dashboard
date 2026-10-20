@@ -5,7 +5,7 @@ import { saveSentinel } from "./actions";
 import { isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { MonoInput } from "@/components/ui/input";
+import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -96,15 +96,13 @@ export function SentinelForm({
         </label>
 
         <Field
-          label="Log channel id"
+          label="Log channel"
           hint="Optional. Where flagged messages are reported."
           error={logError ?? undefined}
         >
-          <MonoInput
+          <ChannelPicker
             value={logChannel}
-            onChange={(e) => setLogChannel(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            onChange={setLogChannel}
           />
         </Field>
       </Panel>
@@ -142,15 +140,13 @@ export function SentinelForm({
         </label>
 
         <Field
-          label="Decancer log channel id"
+          label="Decancer log channel"
           hint="Optional. Where decancer renames are reported."
           error={decancerLogError ?? undefined}
         >
-          <MonoInput
+          <ChannelPicker
             value={decancerLog}
-            onChange={(e) => setDecancerLog(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            onChange={setDecancerLog}
           />
         </Field>
       </Panel>

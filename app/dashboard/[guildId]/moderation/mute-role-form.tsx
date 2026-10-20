@@ -5,7 +5,7 @@ import { saveModeration } from "./actions";
 import { isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { MonoInput } from "@/components/ui/input";
+import { RolePicker } from "@/components/dashboard/directory";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import type { ModerationConfig } from "@/lib/api-schema-types";
@@ -41,16 +41,14 @@ export function MuteRoleForm({
   return (
     <Panel title="Mute role" className="space-y-5 p-6">
       <Field
-        label="Mute role id"
+        label="Mute role"
         hint="The role applied when a member is muted. Leave blank to unset."
         error={error ?? undefined}
       >
         <div className="flex gap-2">
-          <MonoInput
+          <RolePicker
             value={roleId}
-            onChange={(e) => setRoleId(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            onChange={setRoleId}
           />
           <Button onClick={save} disabled={pending || Boolean(error)}>
             {pending ? "Saving…" : "Save"}

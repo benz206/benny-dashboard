@@ -54,7 +54,7 @@ export function StatusDot({
   pulse?: boolean;
   className?: string;
 }) {
-  // Signal and danger states pulse mauve; everything else pulses green.
+  // Signal and danger states pulse red; everything else pulses green.
   const pulseAnim =
     state === "signal" || state === "danger"
       ? "[animation:armed-pulse_2s_ease-in-out_infinite]"

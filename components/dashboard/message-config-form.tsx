@@ -6,7 +6,8 @@ import type { MessageConfig } from "@/lib/api-schema-types";
 import { isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { Input, Textarea } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/input";
+import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -95,16 +96,13 @@ export function MessageConfigForm({
         <div className="rule-fade" />
 
         <Field
-          label="Channel id"
-          hint="The channel benny posts in. Right-click a channel in Discord → Copy ID."
+          label="Channel"
+          hint="The channel benny posts in."
           error={channelError ?? undefined}
         >
-          <Input
+          <ChannelPicker
             value={channelId}
-            onChange={(e) => setChannelId(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
-            className="font-mono"
+            onChange={setChannelId}
           />
         </Field>
 

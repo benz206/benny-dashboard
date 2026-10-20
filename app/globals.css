@@ -2,7 +2,7 @@
 
 /*
  * Design tokens and shared utilities.
- * Catppuccin Mocha on flat surfaces, with mauve as the single accent.
+ * Catppuccin Mocha on flat surfaces, with red as the single accent.
  */
 
 @theme {
@@ -23,20 +23,19 @@
   --color-ink-muted: #a6adc8;
   --color-ink-faint: #7f849c;
 
-  /* --- accent: mauve --- */
-  --color-signal: #cba6f7;
-  --color-signal-bright: #d8bcfa;
-  --color-signal-dim: #b48ef0;
-  --color-signal-deep: #cba6f7;
+  /* --- accent: red --- */
+  --color-signal: #f38ba8;
+  --color-signal-bright: #f6a5bc;
+  --color-signal-dim: #e57a98;
+  --color-signal-deep: #f38ba8;
   --color-on-signal: #11111b;
 
   /* --- semantic --- */
   --color-online: #a6e3a1;
   --color-idle: #f9e2af;
-  --color-danger: #f38ba8;
-  --color-danger-dim: #eba0ac;
+  --color-danger: #fab387;
+  --color-danger-dim: #f5a97f;
 
-  /* --- full mocha palette, for category colour --- */
   --color-ctp-rosewater: #f5e0dc;
   --color-ctp-flamingo: #f2cdcd;
   --color-ctp-pink: #f5c2e7;
@@ -180,7 +179,7 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* Low-alpha mauve fill for the active or selected item. */
+/* Low-alpha red fill for the active or selected item. */
 @utility signal-wash {
   background: color-mix(in srgb, var(--color-signal) 12%, transparent);
 }
@@ -203,7 +202,7 @@
   }
 }
 
-/* Mauve ring pulse, for signal and danger status dots. */
+/* Red ring pulse, for signal and danger status dots. */
 @keyframes armed-pulse {
   0%,
   100% {

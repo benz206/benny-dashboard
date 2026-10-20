@@ -1,6 +1,6 @@
 import { cn } from "@/components/ui/cn";
 
-/** The benny icon: a mauve rounded square with a ringed centre dot. */
+/** The benny icon: a red rounded square with a ringed centre dot. */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg

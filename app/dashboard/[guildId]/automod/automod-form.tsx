@@ -5,7 +5,8 @@ import { saveAutomod } from "./actions";
 import { isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
-import { Input, MonoInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -109,15 +110,13 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         <div className="rule-fade" />
 
         <Field
-          label="Log channel id"
+          label="Log channel"
           hint="Optional. Where automod and anti-raid actions are reported."
           error={logError ?? undefined}
         >
-          <MonoInput
+          <ChannelPicker
             value={logChannel}
-            onChange={(e) => setLogChannel(e.target.value)}
-            placeholder="123456789012345678"
-            inputMode="numeric"
+            onChange={setLogChannel}
           />
         </Field>
       </Panel>
