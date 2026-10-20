@@ -139,17 +139,18 @@ app/
   dashboard/
     page.tsx                      guild picker (manageable ∩ bot guilds)
     [guildId]/
+      layout.tsx                  MANAGE_GUILD check + channel/role directory
       page.tsx                    overview
       prefixes/ roles/ tags/      general config
       welcome/ goodbye/ logging/  messages
-      levels/ starboard/          engagement (levels = config + rewards + leaderboard)
-      giveaways/                  engagement, read-only
+      levels/ starboard/          engagement (levels = config + rewards + editable XP)
+      giveaways/                  engagement (list + end early)
       sentinel/ automod/          safety
-      moderation/                 safety (cases + mutes, read-only)
+      moderation/                 safety (mute role, warn policy, cases, infractions)
       music/                      live playback state + transport controls
 components/
-  ui/                             design-system primitives
-  dashboard/                      dashboard-specific composites
+  ui/                             design-system primitives (Catppuccin Mocha tokens in app/globals.css)
+  dashboard/                      sidebar, module list, channel/role pickers
   brand/  auth/
 lib/
   auth.ts          Auth.js config (Discord, manageable-guild resolution)
