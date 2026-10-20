@@ -8,7 +8,7 @@ export default function GuildLoading() {
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
-      <div className="panel space-y-6 p-8">
+      <div className="panel space-y-6 p-6">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-24 w-full" />

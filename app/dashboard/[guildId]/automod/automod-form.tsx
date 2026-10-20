@@ -122,13 +122,11 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         </Field>
       </Panel>
 
-      <Panel title="Filters" className="space-y-6 p-6">
-        <div>
-          <p className="eyebrow text-signal-deep">Message filters</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            Set a numeric limit to zero to turn that filter off entirely.
-          </p>
-        </div>
+      <Panel
+        title="Message filters"
+        description="Set a numeric limit to zero to turn that filter off entirely."
+        className="space-y-6 p-6"
+      >
 
         <label className="flex items-center justify-between gap-4">
           <span className="text-sm font-semibold text-ink">Block Discord invites</span>

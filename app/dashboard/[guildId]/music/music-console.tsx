@@ -104,10 +104,10 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
                 <img
                   src={track.artwork_url}
                   alt=""
-                  className="size-24 shrink-0 rounded-md border border-line object-cover"
+                  className="size-20 shrink-0 rounded-lg object-cover"
                 />
               ) : (
-                <span className="grid size-24 shrink-0 place-items-center rounded-md border border-line bg-surface-2 text-2xl text-ink-faint">
+                <span className="grid size-20 shrink-0 place-items-center rounded-lg bg-surface-2 text-2xl text-ink-faint">
                   ♪
                 </span>
               )}
@@ -115,8 +115,8 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusDot state={state.paused ? "idle" : "signal"} pulse={!state.paused} />
-                  <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-faint">
-                    {state.paused ? "paused" : "playing"}
+                  <span className="text-xs text-ink-muted">
+                    {state.paused ? "Paused" : "Playing"}
                   </span>
                   {track.is_stream ? <Badge tone="danger">live</Badge> : null}
                   <Badge tone="neutral">{track.source}</Badge>
@@ -127,12 +127,12 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
                     href={track.uri}
                     target="_blank"
                     rel="noreferrer"
-                    className="block truncate font-display text-lg font-semibold text-ink-bright hover:text-signal"
+                    className="block truncate text-lg font-semibold text-ink-bright hover:text-signal"
                   >
                     {track.title}
                   </a>
                 ) : (
-                  <p className="truncate font-display text-lg font-semibold text-ink-bright">
+                  <p className="truncate text-lg font-semibold text-ink-bright">
                     {track.title}
                   </p>
                 )}
@@ -210,8 +210,8 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
 
       <Panel className="space-y-4 p-6">
         <div className="flex items-center justify-between">
-          <p className="eyebrow text-signal-deep">Up next</p>
-          <span className="font-mono text-xs text-ink-faint">
+          <p className="text-sm font-semibold text-ink-bright">Up next</p>
+          <span className="text-xs text-ink-faint">
             {state.queue_length} track{state.queue_length === 1 ? "" : "s"}
           </span>
         </div>
@@ -259,7 +259,7 @@ function Progress({ position, length }: { position: number; length: number }) {
 
 function QueueRow({ index, track }: { index: number; track: Track }) {
   return (
-    <li className="flex items-center gap-3 rounded-sm px-2 py-1.5 transition-colors hover:bg-surface-2">
+    <li className="flex items-center gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-surface-2/50">
       <span className="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-ink-faint">
         {index}
       </span>

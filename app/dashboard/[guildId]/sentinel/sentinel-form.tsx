@@ -109,14 +109,11 @@ export function SentinelForm({
         </Field>
       </Panel>
 
-      <Panel title="Thresholds" className="space-y-5 p-6">
-        <div>
-          <p className="eyebrow text-signal-deep">Detection thresholds</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            A message is flagged when any category scores at or above its threshold. Lower is
-            stricter; 1.00 effectively disables a category.
-          </p>
-        </div>
+      <Panel
+        title="Detection thresholds"
+        description="A message is flagged when any category scores at or above its threshold. Lower is stricter; 1.00 effectively disables a category."
+        className="space-y-5 p-6"
+      >
         <div className="space-y-5">
           {THRESHOLD_LABELS.map(({ key, label }) => (
             <ThresholdSlider

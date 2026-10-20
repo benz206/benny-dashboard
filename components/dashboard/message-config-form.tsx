@@ -126,7 +126,7 @@ export function MessageConfigForm({
                 key={token}
                 type="button"
                 onClick={() => insertPlaceholder(token)}
-                className="rounded-sm border border-line bg-canvas-deep/50 px-2 py-1 font-mono text-[0.6875rem] text-ink-muted transition-colors hover:border-signal/50 hover:text-signal"
+                className="rounded-md bg-surface-2/60 px-2 py-1 font-mono text-xs text-ink-muted transition-colors hover:bg-surface-2 hover:text-signal"
               >
                 {token}
               </button>

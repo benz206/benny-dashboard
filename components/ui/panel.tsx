@@ -1,16 +1,24 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
-/** The base container. A bordered surface with an optional title. */
+/** The base container. A bordered surface with an optional title and description. */
 export function Panel({
   className,
   title,
+  description,
   children,
   ...props
-}: Omit<HTMLAttributes<HTMLDivElement>, "title"> & { title?: string }) {
+}: Omit<HTMLAttributes<HTMLDivElement>, "title"> & { title?: string; description?: ReactNode }) {
   return (
     <div className={cn("panel", className)} {...props}>
-      {title ? <h3 className="text-sm font-semibold text-ink-bright">{title}</h3> : null}
+      {title ? (
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold text-ink-bright">{title}</h3>
+          {description ? (
+            <p className="text-[0.8125rem] leading-relaxed text-ink-muted">{description}</p>
+          ) : null}
+        </div>
+      ) : null}
       {children}
     </div>
   );

@@ -114,7 +114,7 @@ export function RolesForm({
             {autoroles.map((r) => (
               <li
                 key={r}
-                className="flex items-center justify-between rounded-sm border border-line bg-canvas-deep/50 py-2 pl-3 pr-2"
+                className="flex items-center justify-between rounded-md border border-line bg-canvas py-2 pl-3 pr-2"
               >
                 <code className="font-mono text-sm text-ink">{r}</code>
                 <button

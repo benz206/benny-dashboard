@@ -33,7 +33,7 @@ export default async function GuildPickerPage() {
     : manageable;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <SectionHeading
         eyebrow="Servers"
         title="Your servers"
@@ -63,31 +63,29 @@ export default async function GuildPickerPage() {
         />
       ) : (
         <>
-          <section className="space-y-5">
-            <div className="flex items-center gap-3">
-              <h3 className="eyebrow text-ink-muted">Managed · {managed.length}</h3>
-              <hr className="rule-fade flex-1" />
-            </div>
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold text-ink-bright">
+              Managed <span className="ml-1 font-normal text-ink-faint">{managed.length}</span>
+            </h2>
             {managed.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {managed.map((g) => (
                   <GuildCard key={g.id} guild={g} href={`/dashboard/${g.id}`} />
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-ink-faint">
+              <p className="text-sm text-ink-muted">
                 benny isn&rsquo;t in any of your servers yet. Add it from the list below.
               </p>
             )}
           </section>
 
           {available.length > 0 ? (
-            <section className="space-y-5">
-              <div className="flex items-center gap-3">
-                <h3 className="eyebrow text-ink-muted">Available · {available.length}</h3>
-                <hr className="rule-fade flex-1" />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="space-y-3">
+              <h2 className="text-sm font-semibold text-ink-bright">
+                Available <span className="ml-1 font-normal text-ink-faint">{available.length}</span>
+              </h2>
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {available.map((g) => (
                   <GuildCard
                     key={g.id}

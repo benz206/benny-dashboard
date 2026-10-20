@@ -100,7 +100,7 @@ export function PrefixesForm({
             {prefixes.map((p) => (
               <li
                 key={p}
-                className="flex items-center gap-2 rounded-sm border border-line bg-canvas-deep/50 py-1 pl-2.5 pr-1"
+                className="flex items-center gap-2 rounded-md border border-line bg-canvas py-1 pl-2.5 pr-1"
               >
                 <code className="font-mono text-sm text-ink">{p}</code>
                 <button

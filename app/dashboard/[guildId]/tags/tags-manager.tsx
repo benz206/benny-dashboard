@@ -48,7 +48,9 @@ export function TagsManager({
       {/* list */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <p className="eyebrow text-ink-muted">Tags · {tags.length}</p>
+          <h2 className="text-sm font-semibold text-ink-bright">
+            Tags <span className="ml-1 font-normal text-ink-faint">{tags.length}</span>
+          </h2>
           <Button
             size="sm"
             variant="secondary"
@@ -57,7 +59,7 @@ export function TagsManager({
               setSelected(null);
             }}
           >
-            + New
+            New tag
           </Button>
         </div>
 
@@ -69,7 +71,7 @@ export function TagsManager({
           className="h-9"
         />
 
-        <div className="max-h-[28rem] space-y-1 overflow-y-auto pr-1">
+        <div className="panel max-h-[28rem] space-y-0.5 overflow-y-auto p-1.5">
           {filtered.length === 0 ? (
             <p className="px-1 py-6 text-center text-sm text-ink-faint">
               {tags.length === 0 ? "No tags yet." : "No matches."}
@@ -85,15 +87,16 @@ export function TagsManager({
                     setCreating(false);
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-sm px-3 py-2 text-left transition-colors",
+                    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors",
                     isActive
-                      ? "signal-wash text-ink-bright"
-                      : "text-ink-muted hover:bg-surface-2 hover:text-ink",
+                      ? "bg-surface-2 text-ink-bright"
+                      : "text-ink-muted hover:bg-surface-2/50 hover:text-ink-bright",
                   )}
                 >
-                  <span className="truncate font-mono text-[0.8125rem]">{t.name}</span>
-                  <span className="shrink-0 font-mono text-[0.625rem] tabular-nums text-ink-faint">
-                    {t.uses}×
+                  <span className={cn("size-2 shrink-0 rounded-[3px]", tagColor(t.name))} />
+                  <span className="min-w-0 flex-1 truncate font-mono text-[0.8125rem]">{t.name}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-ink-faint">
+                    {t.uses.toLocaleString()}
                   </span>
                 </button>
               );
@@ -141,6 +144,29 @@ export function TagsManager({
       </div>
     </div>
   );
+}
+
+const TAG_COLORS = [
+  "bg-ctp-rosewater",
+  "bg-ctp-flamingo",
+  "bg-ctp-pink",
+  "bg-ctp-mauve",
+  "bg-ctp-red",
+  "bg-ctp-maroon",
+  "bg-ctp-peach",
+  "bg-ctp-yellow",
+  "bg-ctp-green",
+  "bg-ctp-teal",
+  "bg-ctp-sky",
+  "bg-ctp-sapphire",
+  "bg-ctp-blue",
+  "bg-ctp-lavender",
+];
+
+function tagColor(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length];
 }
 
 type Status = { ok: boolean; message: string } | null;

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { loadResource } from "@/lib/load";
-import { SectionHeading, Panel } from "@/components/ui/panel";
+import { SectionHeading } from "@/components/ui/panel";
+import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { Callout } from "@/components/ui/callout";
 import { CopyChip } from "@/components/ui/copy-chip";
 import { EmptyState } from "@/components/ui/empty";
@@ -40,11 +41,8 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
         </Callout>
       )}
 
-      <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <h3 className="eyebrow text-ink-muted">Leaderboard</h3>
-          <hr className="rule-fade flex-1" />
-        </div>
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-ink-bright">Leaderboard</h2>
 
         {!leaderboard ? (
           <Callout tone="danger">Could not load the leaderboard.</Callout>
@@ -54,11 +52,22 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
             description="Nobody has earned XP in this server. Enable leveling and the ranking fills in as people chat."
           />
         ) : (
-          <Panel className="divide-y divide-line p-2">
-            {leaderboard.entries.map((entry) => (
-              <LeaderboardRow key={entry.user_id} entry={entry} />
-            ))}
-          </Panel>
+          <Table>
+            <THead>
+              <tr>
+                <Th className="w-14 text-right">#</Th>
+                <Th>Member</Th>
+                <Th className="w-1/3">Progress</Th>
+                <Th className="text-right">Level</Th>
+                <Th className="text-right">XP</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {leaderboard.entries.map((entry) => (
+                <LeaderboardRow key={entry.user_id} entry={entry} />
+              ))}
+            </TBody>
+          </Table>
         )}
       </section>
     </div>
@@ -68,24 +77,18 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
 function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
   const pct = entry.xp_for_next > 0 ? (entry.xp_into_level / entry.xp_for_next) * 100 : 0;
   return (
-    <div className="flex items-center gap-4 px-3 py-2.5">
-      <span className="w-7 shrink-0 text-right font-mono text-sm tabular-nums text-ink-faint">
-        {entry.rank}
-      </span>
-
-      <div className="min-w-0 flex-1 space-y-1.5">
+    <Tr>
+      <Td className="text-right tabular-nums text-ink-faint">{entry.rank}</Td>
+      <Td>
         <CopyChip value={entry.user_id} />
-        <div className="h-1 w-full overflow-hidden rounded-full bg-surface-2">
+      </Td>
+      <Td>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
           <div className="h-full rounded-full bg-signal" style={{ width: `${pct}%` }} />
         </div>
-      </div>
-
-      <div className="shrink-0 text-right">
-        <p className="font-mono text-sm tabular-nums text-ink-bright">lvl {entry.level}</p>
-        <p className="font-mono text-[0.625rem] tabular-nums text-ink-faint">
-          {entry.xp.toLocaleString()} xp
-        </p>
-      </div>
-    </div>
+      </Td>
+      <Td className="text-right tabular-nums font-medium text-ink-bright">{entry.level}</Td>
+      <Td className="text-right tabular-nums text-ink-muted">{entry.xp.toLocaleString()}</Td>
+    </Tr>
   );
 }

@@ -102,14 +102,11 @@ export function LevelsForm({
         </Field>
       </Panel>
 
-      <Panel title="XP" className="space-y-5 p-6">
-        <div>
-          <p className="eyebrow text-signal-deep">XP rate</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            Each qualifying message awards a random amount between the two bounds, at most once per
-            cooldown window.
-          </p>
-        </div>
+      <Panel
+        title="XP rate"
+        description="Each qualifying message awards a random amount between the two bounds, at most once per cooldown window."
+        className="space-y-5 p-6"
+      >
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Minimum XP" error={xpError ?? undefined}>
@@ -203,13 +200,11 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
   }
 
   return (
-    <Panel title="Role rewards" className="space-y-5 p-6">
-      <div>
-        <p className="eyebrow text-signal-deep">Role rewards</p>
-        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Grant a role when a member reaches a level. One role per level.
-        </p>
-      </div>
+    <Panel
+      title="Role rewards"
+      description="Grant a role when a member reaches a level. One role per level."
+      className="space-y-5 p-6"
+    >
 
       <Field
         label="Add a reward"
@@ -266,7 +261,7 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
           {rewards.map((r) => (
             <li
               key={r.level}
-              className="flex items-center justify-between rounded-sm border border-line bg-canvas-deep/50 py-2 pl-3 pr-2"
+              className="flex items-center justify-between rounded-md border border-line bg-canvas py-2 pl-3 pr-2"
             >
               <span className="flex items-center gap-3">
                 <span className="font-mono text-xs tabular-nums text-ink-faint">
