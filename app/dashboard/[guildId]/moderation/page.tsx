@@ -12,7 +12,9 @@ import { Callout } from "@/components/ui/callout";
 import { buttonVariants } from "@/components/ui/button";
 import { ResourceError } from "@/components/dashboard/resource-error";
 import { MuteRoleForm } from "./mute-role-form";
-import type { Case } from "@/lib/api-schema-types";
+import { WarnPolicyForm } from "./warn-policy-form";
+import { CaseRow } from "./case-row";
+import { LiftButton } from "./lift-button";
 
 export const metadata: Metadata = { title: "Moderation" };
 
@@ -35,9 +37,10 @@ export default async function ModerationPage({
     return <ResourceError eyebrow="Safety" title="Moderation" message={config.error} />;
   }
 
-  const [cases, mutes] = await Promise.all([
+  const [cases, mutes, warnPolicy] = await Promise.all([
     api.cases(guildId, PAGE_SIZE, offset).catch(() => null),
     api.mutes(guildId).catch(() => null),
+    api.getWarnPolicy(guildId).catch(() => null),
   ]);
 
   return (
@@ -45,25 +48,37 @@ export default async function ModerationPage({
       <SectionHeading
         eyebrow="Safety"
         title="Moderation"
-        description="Set the mute role, review the case log, and see who is currently muted. The case log and mutes are read-only."
+        description="Set the mute role and warn escalation, edit or delete cases, and lift temp-mutes and temp-bans early."
       />
 
-      <MuteRoleForm guildId={guildId} initial={config.data} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <MuteRoleForm guildId={guildId} initial={config.data} />
+        {warnPolicy ? (
+          <WarnPolicyForm guildId={guildId} initial={warnPolicy} />
+        ) : (
+          <Callout tone="danger">Could not load the warn policy.</Callout>
+        )}
+      </div>
 
       {/* active mutes */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-ink-bright">Active mutes</h2>
+        <h2 className="text-sm font-semibold text-ink-bright">Active infractions</h2>
         {!mutes ? (
-          <Callout tone="danger">Could not load active mutes.</Callout>
+          <Callout tone="danger">Could not load active infractions.</Callout>
         ) : mutes.mutes.length === 0 ? (
-          <EmptyState title="No active mutes" description="Nobody is muted in this server right now." />
+          <EmptyState
+            title="No active infractions"
+            description="Nobody is temp-muted, temp-banned or timed out right now."
+          />
         ) : (
           <Table>
             <THead>
               <tr>
                 <Th className="w-20">Case</Th>
+                <Th>Type</Th>
                 <Th>Member</Th>
                 <Th className="text-right">Ends</Th>
+                <Th className="w-0" />
               </tr>
             </THead>
             <TBody>
@@ -71,10 +86,22 @@ export default async function ModerationPage({
                 <Tr key={`${m.case_number}-${m.user_id}`}>
                   <Td className="font-mono text-xs tabular-nums text-ink-faint">#{m.case_number}</Td>
                   <Td>
+                    <Badge tone={m.action === "ban" ? "danger" : "idle"}>
+                      {m.action === "ban" ? "temp-ban" : m.action}
+                    </Badge>
+                  </Td>
+                  <Td>
                     <CopyChip value={m.user_id} />
                   </Td>
                   <Td className="text-right text-[0.8125rem] text-ink-muted" title={formatDate(m.expires_at)}>
                     {relativeTime(m.expires_at)}
+                  </Td>
+                  <Td className="text-right">
+                    {m.action === "timeout" ? (
+                      <span className="text-xs whitespace-nowrap text-ink-faint">Clear in Discord</span>
+                    ) : (
+                      <LiftButton guildId={guildId} caseNumber={m.case_number} />
+                    )}
                   </Td>
                 </Tr>
               ))}
@@ -105,14 +132,23 @@ export default async function ModerationPage({
                 <Th className="w-20">Case</Th>
                 <Th>Action</Th>
                 <Th>Reason</Th>
-                <Th>Target</Th>
-                <Th>Moderator</Th>
+                <Th>Member</Th>
                 <Th className="text-right">When</Th>
+                <Th className="w-0" />
               </tr>
             </THead>
             <TBody>
               {cases.cases.map((c) => (
-                <CaseRow key={c.case_number} c={c} />
+                <CaseRow
+                  key={c.case_number}
+                  guildId={guildId}
+                  c={c}
+                  when={{
+                    created: relativeTime(c.created_at),
+                    createdTitle: formatDate(c.created_at),
+                    expires: c.expires_at ? relativeTime(c.expires_at) : null,
+                  }}
+                />
               ))}
             </TBody>
           </Table>
@@ -138,47 +174,6 @@ export default async function ModerationPage({
         </div>
       </section>
     </div>
-  );
-}
-
-function actionTone(action: string): "danger" | "idle" | "online" | "neutral" {
-  const a = action.toLowerCase();
-  if (a.includes("ban") && !a.startsWith("un")) return "danger";
-  if (a.startsWith("un")) return "online";
-  if (a.includes("kick") || a.includes("mute") || a.includes("timeout")) return "idle";
-  return "neutral";
-}
-
-function CaseRow({ c }: { c: Case }) {
-  return (
-    <Tr>
-      <Td className="font-mono text-xs tabular-nums text-ink-faint">
-        #{String(c.case_number).padStart(3, "0")}
-      </Td>
-      <Td>
-        <span className="flex items-center gap-1.5">
-          <Badge tone={actionTone(c.action_type)}>{c.action_type}</Badge>
-          {c.active ? <Badge tone="online">active</Badge> : null}
-        </span>
-      </Td>
-      <Td className="max-w-72">
-        <p className="truncate text-ink-bright">{c.reason || "No reason provided."}</p>
-      </Td>
-      <Td>
-        <CopyChip value={c.target_id} />
-      </Td>
-      <Td>
-        <CopyChip value={c.moderator_id} />
-      </Td>
-      <Td className="text-right whitespace-nowrap">
-        <p className="text-[0.8125rem] text-ink-muted" title={formatDate(c.created_at)}>
-          {relativeTime(c.created_at)}
-        </p>
-        {c.expires_at ? (
-          <p className="text-xs text-ink-faint">expires {relativeTime(c.expires_at)}</p>
-        ) : null}
-      </Td>
-    </Tr>
   );
 }
 

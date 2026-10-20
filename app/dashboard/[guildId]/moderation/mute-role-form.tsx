@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { saveModeration } from "./actions";
 import { isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
-import { Field } from "@/components/ui/field";
 import { RolePicker } from "@/components/dashboard/directory";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -39,22 +38,20 @@ export function MuteRoleForm({
   }
 
   return (
-    <Panel title="Mute role" className="space-y-5 p-6">
-      <Field
-        label="Mute role"
-        hint="The role applied when a member is muted. Leave blank to unset."
-        error={error ?? undefined}
-      >
+    <Panel
+      title="Mute role"
+      description="The role applied when a member is muted. Choose None to unset."
+      className="space-y-5 p-6"
+    >
+      <div className="space-y-1.5">
         <div className="flex gap-2">
-          <RolePicker
-            value={roleId}
-            onChange={setRoleId}
-          />
+          <RolePicker value={roleId} onChange={setRoleId} aria-label="Mute role" />
           <Button onClick={save} disabled={pending || Boolean(error)}>
             {pending ? "Saving…" : "Save"}
           </Button>
         </div>
-      </Field>
+        {error ? <p className="text-[0.8125rem] text-danger">{error}</p> : null}
+      </div>
 
       {status ? (
         <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout>
