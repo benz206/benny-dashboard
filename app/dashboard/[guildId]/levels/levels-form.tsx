@@ -213,18 +213,19 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
         error={error ?? undefined}
       >
         <div className="flex gap-2">
-          <Input
-            type="number"
-            min={1}
-            value={level}
-            onChange={(e) => {
-              setLevel(e.target.value);
-              if (error) setError(null);
-            }}
-            placeholder="Level"
-            aria-label="Reward level"
-            className="w-24 shrink-0"
-          />
+          <div className="w-24 shrink-0">
+            <Input
+              type="number"
+              min={1}
+              value={level}
+              onChange={(e) => {
+                setLevel(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="Level"
+              aria-label="Reward level"
+            />
+          </div>
           <RolePicker
             value={roleId}
             onChange={(v) => {

@@ -8,6 +8,9 @@ import { CopyChip } from "@/components/ui/copy-chip";
 import { EmptyState } from "@/components/ui/empty";
 import { ResourceError } from "@/components/dashboard/resource-error";
 import type { Giveaway } from "@/lib/api-schema-types";
+import { ArrowUpRight } from "lucide-react";
+import { ChannelName } from "@/components/dashboard/directory";
+import { EndGiveawayButton } from "./end-button";
 
 export const metadata: Metadata = { title: "Giveaways" };
 
@@ -32,7 +35,7 @@ export default async function GiveawaysPage({
       <SectionHeading
         eyebrow="Engagement"
         title="Giveaways"
-        description="Every giveaway in this server with its live entry count. Start and end them with /giveaway — this view is read-only."
+        description="Every giveaway in this server with its live entry count. Start them with /giveaway, and end a running one early from here."
       />
 
       {giveaways.length === 0 ? (
@@ -42,8 +45,8 @@ export default async function GiveawaysPage({
         />
       ) : (
         <>
-          <Section title="Running" empty="Nothing running right now." items={running} />
-          <Section title="Finished" empty="No finished giveaways." items={finished} />
+          <Section guildId={guildId} title="Running" empty="Nothing running right now." items={running} />
+          <Section guildId={guildId} title="Finished" empty="No finished giveaways." items={finished} />
         </>
       )}
     </div>
@@ -51,10 +54,12 @@ export default async function GiveawaysPage({
 }
 
 function Section({
+  guildId,
   title,
   empty,
   items,
 }: {
+  guildId: string;
   title: string;
   empty: string;
   items: Giveaway[];
@@ -69,15 +74,17 @@ function Section({
           <THead>
             <tr>
               <Th>Prize</Th>
+              <Th>Channel</Th>
               <Th>Winners</Th>
               <Th>Host</Th>
               <Th className="text-right">Entries</Th>
               <Th className="text-right">{title === "Running" ? "Ends" : "Ended"}</Th>
+              <Th className="w-0" />
             </tr>
           </THead>
           <TBody>
             {items.map((g) => (
-              <GiveawayRow key={g.id} g={g} />
+              <GiveawayRow key={g.id} guildId={guildId} g={g} />
             ))}
           </TBody>
         </Table>
@@ -86,11 +93,22 @@ function Section({
   );
 }
 
-function GiveawayRow({ g }: { g: Giveaway }) {
+function GiveawayRow({ guildId, g }: { guildId: string; g: Giveaway }) {
   return (
     <Tr>
       <Td className="max-w-72">
-        <p className="truncate font-medium text-ink-bright">{g.prize}</p>
+        <a
+          href={`https://discord.com/channels/${guildId}/${g.channel_id}/${g.message_id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="group/link inline-flex max-w-full items-center gap-1.5 font-medium text-ink-bright hover:text-signal"
+        >
+          <span className="truncate">{g.prize}</span>
+          <ArrowUpRight className="size-3.5 shrink-0 text-ink-faint group-hover/link:text-signal" aria-hidden />
+        </a>
+      </Td>
+      <Td className="whitespace-nowrap text-[0.8125rem]">
+        <ChannelName id={g.channel_id} />
       </Td>
       <Td className="tabular-nums text-ink-muted">{g.winners}</Td>
       <Td>
@@ -99,6 +117,9 @@ function GiveawayRow({ g }: { g: Giveaway }) {
       <Td className="text-right tabular-nums text-ink-bright">{g.entries.toLocaleString()}</Td>
       <Td className="text-right whitespace-nowrap text-[0.8125rem] text-ink-muted" title={formatDate(g.ends_at)}>
         {relativeTime(g.ends_at)}
+      </Td>
+      <Td className="text-right">
+        {g.ended ? null : <EndGiveawayButton guildId={guildId} id={g.id} />}
       </Td>
     </Tr>
   );

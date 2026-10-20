@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { loadResource } from "@/lib/load";
 import { SectionHeading } from "@/components/ui/panel";
-import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
+import { Table, TBody, THead, Th } from "@/components/ui/table";
 import { Callout } from "@/components/ui/callout";
-import { CopyChip } from "@/components/ui/copy-chip";
 import { EmptyState } from "@/components/ui/empty";
 import { ResourceError } from "@/components/dashboard/resource-error";
 import { LevelsForm } from "./levels-form";
-import type { LeaderboardEntry } from "@/lib/api-schema-types";
+import { LeaderboardRow, ResetAllButton } from "./leaderboard";
 
 export const metadata: Metadata = { title: "Levels" };
 
@@ -30,7 +29,7 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
       <SectionHeading
         eyebrow="Engagement"
         title="Levels"
-        description="XP for chatting, levels on a cubic curve, and roles granted at milestones. The leaderboard is read-only."
+        description="XP for chatting, levels on a cubic curve, and roles granted at milestones. Click a member's XP to change it."
       />
 
       {rewards ? (
@@ -42,7 +41,10 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-ink-bright">Leaderboard</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-ink-bright">Leaderboard</h2>
+          {leaderboard && leaderboard.entries.length > 0 ? <ResetAllButton guildId={guildId} /> : null}
+        </div>
 
         {!leaderboard ? (
           <Callout tone="danger">Could not load the leaderboard.</Callout>
@@ -60,35 +62,17 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
                 <Th className="w-1/3">Progress</Th>
                 <Th className="text-right">Level</Th>
                 <Th className="text-right">XP</Th>
+                <Th className="w-0" />
               </tr>
             </THead>
             <TBody>
               {leaderboard.entries.map((entry) => (
-                <LeaderboardRow key={entry.user_id} entry={entry} />
+                <LeaderboardRow key={entry.user_id} guildId={guildId} entry={entry} />
               ))}
             </TBody>
           </Table>
         )}
       </section>
     </div>
-  );
-}
-
-function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
-  const pct = entry.xp_for_next > 0 ? (entry.xp_into_level / entry.xp_for_next) * 100 : 0;
-  return (
-    <Tr>
-      <Td className="text-right tabular-nums text-ink-faint">{entry.rank}</Td>
-      <Td>
-        <CopyChip value={entry.user_id} />
-      </Td>
-      <Td>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-signal" style={{ width: `${pct}%` }} />
-        </div>
-      </Td>
-      <Td className="text-right tabular-nums font-medium text-ink-bright">{entry.level}</Td>
-      <Td className="text-right tabular-nums text-ink-muted">{entry.xp.toLocaleString()}</Td>
-    </Tr>
   );
 }
