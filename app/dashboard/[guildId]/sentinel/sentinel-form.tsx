@@ -72,7 +72,7 @@ export function SentinelForm({
 
   return (
     <div className="space-y-6">
-      <Panel index="sentinel / core" className="space-y-7 p-6 sm:p-8">
+      <Panel title="General" className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">Sentinel filter</span>
@@ -109,7 +109,7 @@ export function SentinelForm({
         </Field>
       </Panel>
 
-      <Panel index="sentinel / thresholds" className="space-y-6 p-6 sm:p-8">
+      <Panel title="Thresholds" className="space-y-5 p-6">
         <div>
           <p className="eyebrow text-signal-deep">Detection thresholds</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -129,7 +129,7 @@ export function SentinelForm({
         </div>
       </Panel>
 
-      <Panel index="sentinel / decancer" className="space-y-7 p-6 sm:p-8">
+      <Panel title="Decancer" className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">Decancer</span>

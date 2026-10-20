@@ -5,29 +5,20 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const base =
-  "group/btn inline-flex items-center justify-center gap-2 rounded-[0.625rem] font-semibold whitespace-nowrap " +
-  "transition-[background,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] " +
-  "disabled:pointer-events-none disabled:opacity-45 active:translate-y-px";
+  "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap " +
+  "transition-colors duration-150 disabled:pointer-events-none disabled:opacity-45";
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3.5 text-[0.8125rem]",
-  md: "h-11 px-5 text-sm",
+  sm: "h-8 px-3 text-[0.8125rem]",
+  md: "h-9 px-4 text-sm",
 };
 
 const variants: Record<Variant, string> = {
-  primary:
-    "text-on-signal border border-[color-mix(in_oklch,var(--color-signal)_60%,black)] " +
-    "bg-[linear-gradient(180deg,var(--color-signal-dim),var(--color-signal))] " +
-    "shadow-[0_1px_0_oklch(1_0_0/0.35)_inset,0_1px_2px_oklch(0_0_0/0.4),0_10px_30px_-12px_var(--color-signal)] " +
-    "hover:-translate-y-px hover:brightness-110 " +
-    "hover:shadow-[0_1px_0_oklch(1_0_0/0.4)_inset,0_2px_4px_oklch(0_0_0/0.4),0_16px_40px_-12px_var(--color-signal)]",
+  primary: "bg-signal text-on-signal hover:bg-signal-bright",
   secondary:
-    "text-ink border border-line bg-[color-mix(in_oklch,var(--color-surface-2)_70%,transparent)] backdrop-blur-sm " +
-    "hover:-translate-y-px hover:border-line-strong hover:bg-overlay hover:text-ink-bright",
-  ghost: "text-ink-muted hover:text-ink hover:bg-surface-2",
-  danger:
-    "text-danger border border-[color-mix(in_oklch,var(--color-danger)_45%,transparent)] " +
-    "hover:bg-[color-mix(in_oklch,var(--color-danger)_14%,transparent)] hover:text-ink-bright",
+    "border border-line-strong/70 bg-surface text-ink-bright hover:border-line-strong hover:bg-surface-2",
+  ghost: "text-ink-muted hover:bg-surface-2 hover:text-ink-bright",
+  danger: "border border-danger/30 text-danger hover:bg-danger/10",
 };
 
 export function buttonVariants({

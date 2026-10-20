@@ -4,14 +4,11 @@ import { cn } from "./cn";
 type Tone = "neutral" | "signal" | "online" | "idle" | "danger";
 
 const tones: Record<Tone, string> = {
-  neutral: "border-line text-ink-muted",
-  signal:
-    "border-[color-mix(in_oklch,var(--color-signal)_35%,transparent)] text-signal bg-[color-mix(in_oklch,var(--color-signal)_10%,transparent)]",
-  online:
-    "border-[color-mix(in_oklch,var(--color-online)_35%,transparent)] text-online bg-[color-mix(in_oklch,var(--color-online)_10%,transparent)]",
-  idle: "border-[color-mix(in_oklch,var(--color-idle)_35%,transparent)] text-idle bg-[color-mix(in_oklch,var(--color-idle)_10%,transparent)]",
-  danger:
-    "border-[color-mix(in_oklch,var(--color-danger)_40%,transparent)] text-danger bg-[color-mix(in_oklch,var(--color-danger)_10%,transparent)]",
+  neutral: "bg-surface-2 text-ink-muted",
+  signal: "bg-signal/12 text-signal",
+  online: "bg-online/12 text-online",
+  idle: "bg-idle/12 text-idle",
+  danger: "bg-danger/12 text-danger",
 };
 
 export function Badge({
@@ -26,8 +23,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5",
-        "font-mono text-[0.6875rem] uppercase tracking-[0.12em]",
+        "inline-flex h-5 items-center gap-1.5 rounded-md px-1.5",
+        "text-xs font-medium whitespace-nowrap",
         tones[tone],
         className,
       )}
@@ -57,7 +54,7 @@ export function StatusDot({
   pulse?: boolean;
   className?: string;
 }) {
-  // Signal and danger states pulse crimson; everything else pulses green.
+  // Signal and danger states pulse mauve; everything else pulses green.
   const pulseAnim =
     state === "signal" || state === "danger"
       ? "[animation:armed-pulse_2s_ease-in-out_infinite]"

@@ -58,7 +58,7 @@ export function PrefixesForm({
   }
 
   return (
-    <Panel index="01 / prefixes" className="space-y-6 p-6 sm:p-8">
+    <Panel className="space-y-5 p-6">
       <Field
         label="Add a prefix"
         hint={`Trimmed, max ${LIMITS.prefixLength} characters, no “:|:”. Leave the list empty to use the global default.`}

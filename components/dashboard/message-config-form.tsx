@@ -79,7 +79,7 @@ export function MessageConfigForm({
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:items-start">
-      <Panel index={`${kind} / config`} className="space-y-7 p-6 sm:p-8">
+      <Panel className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">

@@ -39,7 +39,7 @@ export function MuteRoleForm({
   }
 
   return (
-    <Panel index="mod / mute-role" className="space-y-6 p-6 sm:p-8">
+    <Panel title="Mute role" className="space-y-5 p-6">
       <Field
         label="Mute role id"
         hint="The role applied when a member is muted. Leave blank to unset."

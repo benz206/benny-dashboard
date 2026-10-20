@@ -95,7 +95,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
 
   return (
     <div className="space-y-6">
-      <Panel index="automod / core" className="space-y-7 p-6 sm:p-8">
+      <Panel title="General" className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">Automod</span>
@@ -122,7 +122,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         </Field>
       </Panel>
 
-      <Panel index="automod / filters" className="space-y-7 p-6 sm:p-8">
+      <Panel title="Filters" className="space-y-6 p-6">
         <div>
           <p className="eyebrow text-signal-deep">Message filters</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -192,7 +192,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         </Field>
       </Panel>
 
-      <Panel index="automod / anti-raid" className="space-y-7 p-6 sm:p-8">
+      <Panel title="Anti-raid" className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">Anti-raid</span>

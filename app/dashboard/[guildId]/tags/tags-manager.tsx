@@ -177,7 +177,7 @@ function TagCreate({
   }
 
   return (
-    <Panel index="tag / new" className="space-y-6 p-6 sm:p-8">
+    <Panel title="New tag" className="space-y-5 p-6">
       <Field
         label="Name"
         hint="Lowercase letters, numbers, “_” and “-”."
@@ -271,7 +271,7 @@ function TagEditor({
   }
 
   return (
-    <Panel index="tag / edit" className="space-y-6 p-6 sm:p-8">
+    <Panel title="Edit tag" className="space-y-5 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-lg text-ink-bright">{tag.name}</h3>
         <div className="flex items-center gap-4 font-mono text-[0.6875rem] text-ink-faint">

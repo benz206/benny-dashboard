@@ -95,7 +95,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
 
   return (
     <div className="space-y-6">
-      <Panel index="music / now playing" className="space-y-6 p-6 sm:p-8">
+      <Panel title="Now playing" className="space-y-5 p-6">
         {track ? (
           <>
             <div className="flex gap-5">
@@ -208,7 +208,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
         </div>
       </Panel>
 
-      <Panel index="music / queue" className="space-y-4 p-6 sm:p-8">
+      <Panel className="space-y-4 p-6">
         <div className="flex items-center justify-between">
           <p className="eyebrow text-signal-deep">Up next</p>
           <span className="font-mono text-xs text-ink-faint">

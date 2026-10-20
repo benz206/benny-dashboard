@@ -1,29 +1,22 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
-/**
- * The base container. A bordered surface with an optional label in the
- * top-right corner.
- */
+/** The base container. A bordered surface with an optional title. */
 export function Panel({
   className,
-  index,
+  title,
   children,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { index?: string }) {
+}: Omit<HTMLAttributes<HTMLDivElement>, "title"> & { title?: string }) {
   return (
     <div className={cn("panel", className)} {...props}>
-      {index ? (
-        <span className="eyebrow pointer-events-none absolute right-4 top-4 text-ink-faint/70">
-          {index}
-        </span>
-      ) : null}
+      {title ? <h3 className="text-sm font-semibold text-ink-bright">{title}</h3> : null}
       {children}
     </div>
   );
 }
 
-/** Section heading: eyebrow label, title, and optional description. */
+/** Page heading: breadcrumb label, title, description, and optional actions. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -39,11 +32,9 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
-      <div className="space-y-2">
-        {eyebrow ? <p className="eyebrow text-signal-deep">{eyebrow}</p> : null}
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink-bright">
-          {title}
-        </h2>
+      <div className="space-y-1.5">
+        {eyebrow ? <p className="text-[0.8125rem] text-ink-faint">{eyebrow}</p> : null}
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-bright">{title}</h1>
         {description ? (
           <p className="max-w-prose text-sm leading-relaxed text-ink-muted">{description}</p>
         ) : null}

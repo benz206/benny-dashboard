@@ -60,7 +60,7 @@ export function RolesForm({
   }
 
   return (
-    <Panel index="02 / roles" className="space-y-7 p-6 sm:p-8">
+    <Panel className="space-y-6 p-6">
       <label className="flex items-center justify-between gap-4">
         <span>
           <span className="block text-sm font-semibold text-ink">Sticky roles</span>

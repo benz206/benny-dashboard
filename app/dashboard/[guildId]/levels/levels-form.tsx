@@ -65,7 +65,7 @@ export function LevelsForm({
 
   return (
     <div className="space-y-6">
-      <Panel index="levels / core" className="space-y-7 p-6 sm:p-8">
+      <Panel title="General" className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">Leveling</span>
@@ -102,7 +102,7 @@ export function LevelsForm({
         </Field>
       </Panel>
 
-      <Panel index="levels / xp" className="space-y-6 p-6 sm:p-8">
+      <Panel title="XP" className="space-y-5 p-6">
         <div>
           <p className="eyebrow text-signal-deep">XP rate</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -203,7 +203,7 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
   }
 
   return (
-    <Panel index="levels / rewards" className="space-y-6 p-6 sm:p-8">
+    <Panel title="Role rewards" className="space-y-5 p-6">
       <div>
         <p className="eyebrow text-signal-deep">Role rewards</p>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">

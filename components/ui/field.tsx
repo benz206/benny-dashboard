@@ -20,18 +20,18 @@ export function Field({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("space-y-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <Label htmlFor={htmlFor}>{label}</Label>
         {aside ? (
-          <span className="font-mono text-[0.6875rem] tabular-nums text-ink-faint">{aside}</span>
+          <span className="font-mono text-xs tabular-nums text-ink-faint">{aside}</span>
         ) : null}
       </div>
       {children}
       {error ? (
         <p className="text-[0.8125rem] text-danger">{error}</p>
       ) : hint ? (
-        <p className="text-[0.8125rem] leading-relaxed text-ink-faint">{hint}</p>
+        <p className="text-[0.8125rem] leading-relaxed text-ink-muted">{hint}</p>
       ) : null}
     </div>
   );
@@ -40,7 +40,7 @@ export function Field({
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("text-sm font-semibold text-ink", className)}
+      className={cn("text-[0.8125rem] font-medium text-ink-bright", className)}
       {...props}
     />
   );

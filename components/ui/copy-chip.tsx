@@ -31,16 +31,16 @@ export function CopyChip({
       onClick={copy}
       title="Copy to clipboard"
       className={cn(
-        "group inline-flex items-center gap-1.5 rounded-sm border border-line bg-canvas-deep/50 px-2 py-1",
-        "font-mono text-[0.75rem] text-ink-muted transition-colors hover:border-line-strong hover:text-ink",
+        "group inline-flex h-6 items-center gap-1.5 rounded-md bg-surface-2/60 px-1.5",
+        "font-mono text-xs text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink-bright",
         className,
       )}
     >
       <span className="tabular-nums">{label ?? value}</span>
       <span
         className={cn(
-          "text-[0.625rem] uppercase tracking-wider transition-colors",
-          copied ? "text-online" : "text-ink-faint group-hover:text-signal-deep",
+          "font-sans text-[0.6875rem] transition-colors",
+          copied ? "text-online" : "text-ink-faint group-hover:text-signal",
         )}
       >
         {copied ? "copied" : "copy"}
