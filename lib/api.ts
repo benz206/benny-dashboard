@@ -158,7 +158,7 @@ export const api = {
     request<Schemas["MessageConfig"]>(`${g(gid)}/goodbye`, { method: "PUT", body }),
 
   getLogging: (gid: string) => request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`),
-  putLogging: (gid: string, body: Schemas["LoggingConfig"]) =>
+  putLogging: (gid: string, body: Schemas["LoggingUpdate"]) =>
     request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`, { method: "PUT", body }),
 
   getSentinel: (gid: string) => request<Schemas["SentinelConfig"]>(`${g(gid)}/sentinel`),
