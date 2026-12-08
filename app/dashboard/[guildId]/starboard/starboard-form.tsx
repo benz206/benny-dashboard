@@ -10,6 +10,8 @@ import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { AdvancedSection, useAdvancedMode } from "@/components/dashboard/advanced-mode";
+import { STARBOARD_DEFAULTS } from "@/lib/defaults";
 import type { StarboardConfig } from "@/lib/api-schema-types";
 
 type Status = { ok: boolean; message: string } | null;
@@ -21,6 +23,7 @@ export function StarboardForm({
   guildId: string;
   initial: StarboardConfig;
 }) {
+  const { advanced } = useAdvancedMode();
   const [enabled, setEnabled] = useState(initial.enabled);
   const [channel, setChannel] = useState(initial.channel_id ?? "");
   const [threshold, setThreshold] = useState(String(initial.threshold));
@@ -103,22 +106,32 @@ export function StarboardForm({
 
           <Field
             label="Emoji"
-            hint="Matched exactly. Use <:name:id> for a custom emoji."
+            hint={
+              advanced
+                ? "Matched exactly. Use <:name:id> for a custom emoji."
+                : "The reaction that counts as a star."
+            }
             error={emojiError ?? undefined}
           >
             <Input value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="⭐" />
           </Field>
         </div>
 
-        <label className="flex items-center justify-between gap-4">
-          <span>
-            <span className="block text-sm font-semibold text-ink">Count self-stars</span>
-            <span className="mt-0.5 block text-[0.8125rem] text-ink-faint">
-              Whether an author starring their own message counts toward the threshold.
+        <AdvancedSection
+          bare
+          title="More options"
+          customized={selfStar === STARBOARD_DEFAULTS.self_star ? 0 : 1}
+        >
+          <label className="flex items-center justify-between gap-4">
+            <span>
+              <span className="block text-sm font-semibold text-ink">Count self-stars</span>
+              <span className="mt-0.5 block text-[0.8125rem] text-ink-faint">
+                Whether an author starring their own message counts toward the threshold.
+              </span>
             </span>
-          </span>
-          <Switch checked={selfStar} onCheckedChange={setSelfStar} label="Count self-stars" />
-        </label>
+            <Switch checked={selfStar} onCheckedChange={setSelfStar} label="Count self-stars" />
+          </label>
+        </AdvancedSection>
       </Panel>
 
       {status ? <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout> : null}

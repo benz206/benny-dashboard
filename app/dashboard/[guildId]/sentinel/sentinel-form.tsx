@@ -10,6 +10,9 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { cn } from "@/components/ui/cn";
+import { Choices, ConfirmReplace, type Choice } from "@/components/ui/choices";
+import { AdvancedSection } from "@/components/dashboard/advanced-mode";
+import { SENTINEL_DEFAULT_THRESHOLD, countChanged, uniformThresholds } from "@/lib/defaults";
 import type { SentinelConfig, Thresholds } from "@/lib/api-schema-types";
 
 type Status = { ok: boolean; message: string } | null;
@@ -24,6 +27,22 @@ const THRESHOLD_LABELS: { key: keyof Thresholds; label: string }[] = [
   { key: "sexual_explicit", label: "Sexual explicit" },
 ];
 
+const THRESHOLD_KEYS = THRESHOLD_LABELS.map(({ key }) => key);
+
+type Sensitivity = "lenient" | "balanced" | "strict";
+
+const SENSITIVITIES: (Choice<Sensitivity> & { threshold: number })[] = [
+  { value: "lenient", label: "Lenient", hint: "Only flag clearly hostile messages.", threshold: 0.95 },
+  { value: "balanced", label: "Balanced", hint: "The default. Flags most abuse.", threshold: SENTINEL_DEFAULT_THRESHOLD },
+  { value: "strict", label: "Strict", hint: "Flag borderline messages too.", threshold: 0.7 },
+];
+
+const CUSTOM_SENSITIVITY: Choice<"custom"> = {
+  value: "custom",
+  label: "Custom",
+  hint: "Per-category thresholds. Change them below.",
+};
+
 export function SentinelForm({
   guildId,
   initial,
@@ -37,6 +56,7 @@ export function SentinelForm({
   const [thresholds, setThresholds] = useState<Thresholds>(initial.thresholds);
   const [decancerEnabled, setDecancerEnabled] = useState(initial.decancer.enabled);
   const [decancerLog, setDecancerLog] = useState(initial.decancer.log_channel_id ?? "");
+  const [confirming, setConfirming] = useState<(typeof SENSITIVITIES)[number] | null>(null);
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
@@ -44,6 +64,26 @@ export function SentinelForm({
   const decancerLogError =
     decancerLog.trim() && !isSnowflake(decancerLog) ? "Must be a channel id." : null;
   const blocked = Boolean(logError || decancerLogError);
+
+  const sensitivity = SENSITIVITIES.find(
+    (s) => countChanged(thresholds, uniformThresholds(s.threshold), THRESHOLD_KEYS) === 0,
+  );
+  const baseline = uniformThresholds(sensitivity?.threshold ?? SENTINEL_DEFAULT_THRESHOLD);
+  const sensitivityOptions: Choice<Sensitivity | "custom">[] = sensitivity
+    ? SENSITIVITIES
+    : [...SENSITIVITIES, CUSTOM_SENSITIVITY];
+
+  function applySensitivity(threshold: number) {
+    setThresholds(uniformThresholds(threshold));
+    setConfirming(null);
+  }
+
+  function pickSensitivity(value: Sensitivity | "custom") {
+    const target = SENSITIVITIES.find((s) => s.value === value);
+    if (!target) return;
+    if (sensitivity) applySensitivity(target.threshold);
+    else setConfirming(target);
+  }
 
   function setThreshold(key: keyof Thresholds, value: number) {
     setThresholds((prev) => ({ ...prev, [key]: value }));
@@ -105,11 +145,29 @@ export function SentinelForm({
             onChange={setLogChannel}
           />
         </Field>
+
+        <Field group label="Sensitivity" hint="How readily a message is flagged.">
+          <Choices
+            value={sensitivity?.value ?? "custom"}
+            onChange={pickSensitivity}
+            options={sensitivityOptions}
+          />
+        </Field>
+
+        {confirming ? (
+          <ConfirmReplace
+            count={countChanged(thresholds, uniformThresholds(confirming.threshold), THRESHOLD_KEYS)}
+            label={confirming.label}
+            onConfirm={() => applySensitivity(confirming.threshold)}
+            onCancel={() => setConfirming(null)}
+          />
+        ) : null}
       </Panel>
 
-      <Panel
+      <AdvancedSection
         title="Detection thresholds"
         description="A message is flagged when any category scores at or above its threshold. Lower is stricter; 1.00 effectively disables a category."
+        customized={countChanged(thresholds, baseline, THRESHOLD_KEYS)}
         className="space-y-5 p-6"
       >
         <div className="space-y-5">
@@ -122,7 +180,7 @@ export function SentinelForm({
             />
           ))}
         </div>
-      </Panel>
+      </AdvancedSection>
 
       <Panel title="Decancer" className="space-y-6 p-6">
         <label className="flex items-center justify-between gap-4">
@@ -139,16 +197,23 @@ export function SentinelForm({
           />
         </label>
 
-        <Field
-          label="Decancer log channel"
-          hint="Optional. Where decancer renames are reported."
-          error={decancerLogError ?? undefined}
+        <AdvancedSection
+          bare
+          title="Decancer log channel"
+          customized={decancerLog.trim() ? 1 : 0}
+          invalid={decancerLogError ? 1 : 0}
         >
-          <ChannelPicker
-            value={decancerLog}
-            onChange={setDecancerLog}
-          />
-        </Field>
+          <Field
+            label="Decancer log channel"
+            hint="Optional. Where decancer renames are reported."
+            error={decancerLogError ?? undefined}
+          >
+            <ChannelPicker
+              value={decancerLog}
+              onChange={setDecancerLog}
+            />
+          </Field>
+        </AdvancedSection>
       </Panel>
 
       {status ? (

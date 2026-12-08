@@ -12,6 +12,7 @@ import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty";
 import { DiscordPreview, PreviewFrame } from "@/components/discord/discord-preview";
 import { cn } from "@/components/ui/cn";
+import { useAdvancedMode } from "@/components/dashboard/advanced-mode";
 import type { TagResponse } from "@/lib/api-schema-types";
 
 export function TagsManager({
@@ -182,6 +183,7 @@ function TagCreate({
   onCreated: (tag: TagResponse) => void;
   onCancel: () => void;
 }) {
+  const { advanced } = useAdvancedMode();
   const [name, setName] = useState("");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState<Status>(null);
@@ -220,8 +222,12 @@ function TagCreate({
       </Field>
 
       <Field
-        label="Content"
-        hint="The TagScript response sent when the tag is invoked."
+        label={advanced ? "Content" : "What benny replies"}
+        hint={
+          advanced
+            ? "The TagScript response sent when the tag is invoked."
+            : "Sent when someone uses the tag."
+        }
         aside={`${content.length} / ${LIMITS.tagContentLength}`}
         error={contentError ?? undefined}
       >
@@ -262,6 +268,7 @@ function TagEditor({
   onUpdated: (tag: TagResponse) => void;
   onDeleted: (name: string) => void;
 }) {
+  const { advanced } = useAdvancedMode();
   const [content, setContent] = useState(tag.content);
   const [status, setStatus] = useState<Status>(null);
   const [confirming, setConfirming] = useState(false);
@@ -307,7 +314,7 @@ function TagEditor({
       </div>
 
       <Field
-        label="Content"
+        label={advanced ? "Content" : "What benny replies"}
         aside={`${content.length} / ${LIMITS.tagContentLength}`}
         error={dirty && content && validateTagContent(content) ? validateTagContent(content)! : undefined}
       >
@@ -318,9 +325,11 @@ function TagEditor({
         <DiscordPreview content={content} />
       </PreviewFrame>
 
-      <p className="font-mono text-[0.6875rem] text-ink-faint">
-        owner {tag.owner_id}
-      </p>
+      {advanced ? (
+        <p className="font-mono text-[0.6875rem] text-ink-faint">
+          owner {tag.owner_id}
+        </p>
+      ) : null}
 
       {status ? (
         <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout>

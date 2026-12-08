@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { loadResource } from "@/lib/load";
+import { getAdvancedMode } from "@/lib/preferences";
 import { SectionHeading } from "@/components/ui/panel";
 import { Table, TBody, THead, Th } from "@/components/ui/table";
 import { Callout } from "@/components/ui/callout";
@@ -19,9 +20,10 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
     return <ResourceError eyebrow="Engagement" title="Levels" message={config.error} />;
   }
 
-  const [rewards, leaderboard] = await Promise.all([
+  const [rewards, leaderboard, advanced] = await Promise.all([
     api.getRewards(guildId).catch(() => null),
     api.leaderboard(guildId).catch(() => null),
+    getAdvancedMode(),
   ]);
 
   return (
@@ -29,7 +31,7 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
       <SectionHeading
         eyebrow="Engagement"
         title="Levels"
-        description="XP for chatting, levels on a cubic curve, and roles granted at milestones. Click a member's XP to change it."
+        description={`XP for chatting, levels on a cubic curve, and roles granted at milestones.${advanced ? " Click a member's XP to change it." : ""}`}
       />
 
       {rewards ? (

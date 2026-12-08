@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Td, Tr } from "@/components/ui/table";
+import { useAdvancedMode } from "@/components/dashboard/advanced-mode";
 import type { Case } from "@/lib/api-schema-types";
 
 function actionTone(action: string): "danger" | "idle" | "online" | "neutral" {
@@ -28,6 +29,7 @@ export function CaseRow({
   c: Case;
   when: { created: string; createdTitle: string; expires: string | null };
 }) {
+  const { advanced } = useAdvancedMode();
   const [reason, setReason] = useState(c.reason);
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,15 +118,17 @@ export function CaseRow({
         {when.expires ? <p className="text-xs text-ink-faint">expires {when.expires}</p> : null}
       </Td>
       <Td className="w-0 text-right">
-        <ConfirmButton
-          size="sm"
-          variant="ghost"
-          confirmLabel="Delete?"
-          disabled={pending}
-          onConfirm={remove}
-        >
-          Delete
-        </ConfirmButton>
+        {advanced ? (
+          <ConfirmButton
+            size="sm"
+            variant="ghost"
+            confirmLabel="Delete?"
+            disabled={pending}
+            onConfirm={remove}
+          >
+            Delete
+          </ConfirmButton>
+        ) : null}
       </Td>
     </Tr>
   );

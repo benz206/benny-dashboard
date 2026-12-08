@@ -2,13 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { api, BennyApiError } from "@/lib/api";
+import { getAdvancedMode } from "@/lib/preferences";
+import { automodPresetOf } from "@/lib/defaults";
 import { SectionHeading } from "@/components/ui/panel";
 import { ChevronRight } from "lucide-react";
 import { Badge, StatusDot } from "@/components/ui/badge";
 import { Stat } from "@/components/ui/stat";
 import { Callout } from "@/components/ui/callout";
+import { cn } from "@/components/ui/cn";
 import { MODULE_GROUPS } from "@/components/dashboard/modules";
 import { ChannelName } from "@/components/dashboard/directory";
+import { SetupChecklist } from "./setup-checklist";
 
 export default async function GuildOverviewPage({
   params,
@@ -51,6 +55,13 @@ export default async function GuildOverviewPage({
     automod,
     music,
   } = overview;
+
+  const advanced = await getAdvancedMode();
+  const loggingReady = logging.enabled && Boolean(logging.webhook_url);
+  const welcomeReady = welcome.enabled && Boolean(welcome.channel_id);
+  const automodReady = automod.enabled && Boolean(automod.log_channel_id);
+  const showChecklist = !advanced && !(loggingReady && welcomeReady && automodReady);
+  const automodMode = advanced ? automod.punishment : (automodPresetOf(automod)?.label ?? "Custom");
 
   const toggles = [
     welcome.enabled,
@@ -106,7 +117,11 @@ export default async function GuildOverviewPage({
     },
     levels: {
       status: enabled(levels.enabled),
-      detail: `${levels.xp_min}–${levels.xp_max} XP every ${levels.cooldown_secs}s`,
+      detail: advanced ? (
+        `${levels.xp_min}–${levels.xp_max} XP every ${levels.cooldown_secs}s`
+      ) : (
+        <LevelUpDetail announce={levels.announce} channelId={levels.levelup_channel_id ?? null} />
+      ),
     },
     starboard: {
       status: enabled(starboard.enabled),
@@ -135,7 +150,10 @@ export default async function GuildOverviewPage({
           .join(" · ") || "Flag only",
     },
     automod: {
-      status: { on: automod.enabled, label: automod.enabled ? `On · ${automod.punishment}` : "Off" },
+      status: {
+        on: automod.enabled,
+        label: automod.enabled ? `On · ${automodMode}` : "Off",
+      },
       detail:
         [automod.anti_invite && "Invites", automod.anti_link && "Links", automod.raid_enabled && "Anti-raid"]
           .filter(Boolean)
@@ -189,17 +207,38 @@ export default async function GuildOverviewPage({
         </Link>
       ) : null}
 
-      <div className="panel grid grid-cols-2 divide-line max-sm:gap-y-5 sm:grid-cols-4 sm:divide-x">
+      <div
+        className={cn(
+          "panel grid grid-cols-2 divide-line max-sm:gap-y-5 sm:divide-x",
+          advanced && "sm:grid-cols-4",
+        )}
+      >
         <Stat
           className="p-5"
           label="Active modules"
           value={`${enabledCount}/${toggles.length}`}
           sub="With an on/off switch"
         />
-        <Stat className="p-5" label="Prefixes" value={prefixes.prefixes.length} sub="of 15 max" />
-        <Stat className="p-5" label="Autoroles" value={roles.autoroles.length} sub="of 25 max" />
+        {advanced ? (
+          <>
+            <Stat className="p-5" label="Prefixes" value={prefixes.prefixes.length} sub="of 15 max" />
+            <Stat className="p-5" label="Autoroles" value={roles.autoroles.length} sub="of 25 max" />
+          </>
+        ) : null}
         <Stat className="p-5" label="Tags" value={tagCount ?? "n/a"} sub="Custom responders" />
       </div>
+
+      {showChecklist ? (
+        <SetupChecklist
+          guildId={guildId}
+          logging={loggingReady}
+          welcome={welcomeReady}
+          automod={automod}
+          automodReady={automodReady}
+          muteRole={Boolean(moderation.mute_role_id)}
+          engagement={levels.enabled || starboard.enabled}
+        />
+      ) : null}
 
       {MODULE_GROUPS.filter((group) => group.heading).map((group) => (
         <section key={group.heading} className="space-y-2.5">
@@ -235,6 +274,16 @@ export default async function GuildOverviewPage({
         </section>
       ))}
     </div>
+  );
+}
+
+function LevelUpDetail({ announce, channelId }: { announce: boolean; channelId: string | null }) {
+  if (!announce) return "Level-ups are not announced";
+  if (!channelId) return "Announces where the member spoke";
+  return (
+    <>
+      Announces in <ChannelName id={channelId} />
+    </>
   );
 }
 

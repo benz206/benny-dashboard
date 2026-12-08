@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { LogOut } from "lucide-react";
 import { signInWithDiscord, signOutAction } from "@/app/actions/auth";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -39,17 +40,17 @@ export function SignInButton({
   );
 }
 
-export function SignOutButton({ className }: { className?: string }) {
+export function SignOutMenuItem() {
   const [pending, startTransition] = useTransition();
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className={className}
+    <button
+      type="button"
       disabled={pending}
       onClick={() => startTransition(() => void signOutAction())}
+      className="flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-[0.8125rem] text-ink-muted hover:bg-surface-2 hover:text-ink-bright disabled:opacity-45"
     >
+      <LogOut className="size-4 text-ink-faint" aria-hidden />
       {pending ? "Signing out…" : "Sign out"}
-    </Button>
+    </button>
   );
 }

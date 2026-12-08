@@ -11,12 +11,20 @@ import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { AdvancedSection } from "@/components/dashboard/advanced-mode";
 import { DiscordPreview, PreviewFrame, parseEmbed } from "@/components/discord/discord-preview";
+import { GOODBYE_DEFAULT, WELCOME_DEFAULT, type MessagePayload } from "@/lib/templates";
 
 type SaveAction = (guildId: string, body: MessageConfig) => Promise<ActionResult<MessageConfig>>;
 type Status = { ok: boolean; message: string } | null;
 
-const PLACEHOLDERS = ["{user.mention}", "{user}", "{server}", "{server.membercount}", "{channel}"];
+const PLACEHOLDERS = ["{user.mention}", "{user}", "{server}", "{server.member_count}"];
+
+const TEMPLATES: Record<"welcome" | "goodbye", MessagePayload> = {
+  welcome: WELCOME_DEFAULT,
+  goodbye: GOODBYE_DEFAULT,
+};
+
 
 export function MessageConfigForm({
   guildId,
@@ -54,6 +62,12 @@ export function MessageConfigForm({
 
   function insertPlaceholder(token: string) {
     setMessage((m) => (m && !m.endsWith(" ") && m.length > 0 ? `${m} ${token}` : `${m}${token}`));
+  }
+
+  function applyTemplate() {
+    const template = TEMPLATES[kind];
+    setMessage(template.content ?? "");
+    setEmbed(template.embed ? JSON.stringify(template.embed, null, 2) : "");
   }
 
   function save() {
@@ -115,7 +129,7 @@ export function MessageConfigForm({
           <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Welcome {user.mention} to {server}! You're member #{server.membercount}."
+            placeholder="Welcome {user.mention} to {server}! You're member #{server.member_count}."
             rows={4}
           />
           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -129,23 +143,33 @@ export function MessageConfigForm({
                 {token}
               </button>
             ))}
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={applyTemplate}>
+              Use template
+            </Button>
           </div>
         </Field>
 
-        <Field
-          label="Embed JSON"
-          hint="Optional. A JSON object describing a rich embed. Leave blank for a plain message."
-          error={embedError ?? undefined}
+        <AdvancedSection
+          bare
+          title="Rich embed"
+          customized={embed.trim() ? 1 : 0}
+          invalid={embedError ? 1 : 0}
         >
-          <Textarea
-            value={embed}
-            onChange={(e) => setEmbed(e.target.value)}
-            placeholder='{ "title": "Welcome!", "color": 16007990 }'
-            rows={4}
-            className="font-mono text-[0.8125rem]"
-            spellCheck={false}
-          />
-        </Field>
+          <Field
+            label="Embed JSON"
+            hint="Optional. A JSON object describing a rich embed. Leave blank for a plain message."
+            error={embedError ?? undefined}
+          >
+            <Textarea
+              value={embed}
+              onChange={(e) => setEmbed(e.target.value)}
+              placeholder='{ "title": "Welcome!", "color": 16007990 }'
+              rows={4}
+              className="font-mono text-[0.8125rem]"
+              spellCheck={false}
+            />
+          </Field>
+        </AdvancedSection>
 
         {status ? (
           <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout>

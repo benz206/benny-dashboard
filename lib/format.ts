@@ -42,3 +42,7 @@ export function snowflakeToDate(id: string): Date | null {
     return null;
   }
 }
+
+export function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
