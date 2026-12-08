@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { signInWithDiscord, signOutAction } from "@/app/actions/auth";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 
 function DiscordGlyph({ className }: { className?: string }) {
@@ -15,10 +15,12 @@ function DiscordGlyph({ className }: { className?: string }) {
 
 export function SignInButton({
   size = "md",
+  variant,
   className,
   label = "Continue with Discord",
 }: {
   size?: "sm" | "md";
+  variant?: ButtonProps["variant"];
   className?: string;
   label?: string;
 }) {
@@ -26,6 +28,7 @@ export function SignInButton({
   return (
     <Button
       size={size}
+      variant={variant}
       className={className}
       disabled={pending}
       onClick={() => startTransition(() => void signInWithDiscord())}
