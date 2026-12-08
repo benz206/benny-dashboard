@@ -200,12 +200,30 @@ export function EmbedBuilder({
         </Field>
       </div>
 
-      <Field
-        label="Footer"
-        aside={count(draft.footer, EMBED_LIMITS.footer)}
-        error={errors.footer ?? undefined}
-      >
-        <Input value={draft.footer} onChange={(e) => set({ footer: e.target.value })} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          label="Footer"
+          aside={count(draft.footer, EMBED_LIMITS.footer)}
+          error={errors.footer ?? undefined}
+        >
+          <Input value={draft.footer} onChange={(e) => set({ footer: e.target.value })} />
+        </Field>
+        <Field label="Footer icon URL">
+          <MonoInput
+            value={draft.footerIcon}
+            onChange={(e) => set({ footerIcon: e.target.value })}
+            placeholder="https://…"
+          />
+        </Field>
+      </div>
+
+      <Field label="Timestamp" hint="Optional. A fixed date and time shown in the footer, in each reader's time zone.">
+        <Input
+          type="datetime-local"
+          value={toLocalInput(draft.timestamp)}
+          onChange={(e) => set({ timestamp: e.target.value ? new Date(e.target.value).toISOString() : "" })}
+          className="max-w-60"
+        />
       </Field>
 
       <p
@@ -217,6 +235,13 @@ export function EmbedBuilder({
       </p>
     </div>
   );
+}
+
+/** An ISO instant as a `datetime-local` value ("YYYY-MM-DDTHH:mm" in local time). */
+function toLocalInput(iso: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
 /** Color picker plus hex text box. A half-typed hex stays local until it parses. */
