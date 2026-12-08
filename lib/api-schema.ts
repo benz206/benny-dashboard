@@ -677,6 +677,9 @@ export interface paths {
          *     powered returns `402`; removing filters is always allowed. A lapsed
          *     guild keeps its filters, but they are not applied until it is powered
          *     again.
+         *
+         *     Sending the stored `webhook_url` unchanged keeps `channel_id`; any
+         *     other URL clears it.
          */
         put: {
             parameters: {
@@ -712,6 +715,71 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/logging/channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log to a channel through a bot-created webhook
+         * @description Same as the `logging channel` command. Creates a webhook named "Benny
+         *     Logs" in the channel, stores its URL as the log target, enables
+         *     logging and keeps the stored filters. If the previous target was a
+         *     webhook the bot created (`channel_id` was set), that webhook is
+         *     deleted afterwards; a failed delete is logged, not returned.
+         *
+         *     `400` when the channel isn't a text or announcement channel in the
+         *     guild, `403` when the bot lacks View Channel or Manage Webhooks there,
+         *     `409` when Discord refuses to create the webhook (e.g. the channel
+         *     already has the maximum number of webhooks), `503` when the bot's
+         *     Discord cache isn't ready.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoggingChannelBody"];
+                };
+            };
+            responses: {
+                /** @description Stored logging config. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LoggingConfig"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1259,6 +1327,12 @@ export interface paths {
             query?: {
                 limit?: number;
                 offset?: number;
+                /** @description Only cases against this user. */
+                target_id?: string;
+                /** @description Only cases this user (or the bot, for automod) took. */
+                moderator_id?: string;
+                /** @description Only cases of this action type. */
+                action?: components["schemas"]["CaseAction"];
             };
             header?: never;
             path: {
@@ -1267,12 +1341,24 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List moderation cases (newest first, paginated) */
+        /**
+         * List moderation cases (newest first, paginated)
+         * @description Filters combine with AND; an empty filter value is ignored. `total`
+         *     counts every case matching the filters, so `offset + cases.length <
+         *     total` means there is another page. An unknown `action` or a
+         *     non-numeric id returns `400`.
+         */
         get: {
             parameters: {
                 query?: {
                     limit?: number;
                     offset?: number;
+                    /** @description Only cases against this user. */
+                    target_id?: string;
+                    /** @description Only cases this user (or the bot, for automod) took. */
+                    moderator_id?: string;
+                    /** @description Only cases of this action type. */
+                    action?: components["schemas"]["CaseAction"];
                 };
                 header?: never;
                 path: {
@@ -1292,6 +1378,7 @@ export interface paths {
                         "application/json": components["schemas"]["CasesResponse"];
                     };
                 };
+                400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
                 404: components["responses"]["NotFound"];
@@ -2103,7 +2190,51 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Start a giveaway
+         * @description Same as `/giveaway start`, hosted by `X-Actor-Id`: stores the
+         *     giveaway and posts its embed with the Enter button in `channel_id`.
+         *     `winners` is 1-20, `prize` is 1-200 characters after trimming and
+         *     `duration_secs` must be positive.
+         *
+         *     `400` for a bad field or a channel that isn't a text or announcement
+         *     channel in the guild, `403` when the bot lacks View Channel, Send
+         *     Messages or Embed Links there (the message names which), `503` when
+         *     the bot's Discord cache isn't ready or Discord refused the post (the
+         *     giveaway is then not kept).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewGiveaway"];
+                };
+            };
+            responses: {
+                /** @description The started giveaway (`entries` is 0). */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Giveaway"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2149,6 +2280,62 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/giveaways/{id}/reroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+                /** @description Giveaway id. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reroll one winner of an ended giveaway
+         * @description Same as `/giveaway reroll`: draws one new winner from the entries and
+         *     announces it in the giveaway's channel. `winner_ids` is empty when
+         *     nobody entered. `409` when the giveaway hasn't ended yet.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description Giveaway id. */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The winner drawn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RerollResponse"];
+                    };
                 };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -2411,6 +2598,130 @@ export interface paths {
         };
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue a search or URL
+         * @description Same as the `play` command, except it never joins voice: the bot must
+         *     already be in a voice channel in the guild, otherwise `409` (start
+         *     playback from Discord first). The query is resolved by Lavalink the
+         *     same way (known media-host URLs verbatim, anything else searched), a
+         *     playlist URL queues every track, and the tracks are tagged with
+         *     `X-Actor-Id` as requester. Starts playback when nothing is playing.
+         *
+         *     `400` for an empty query or one with no results, `402`/`400` when the
+         *     tracks would pass the music queue cap (see `Limits`), `409` when the
+         *     bot isn't in voice or there is no Lavalink node, `503` when Lavalink
+         *     failed to load the query.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Search terms or a media URL. */
+                        query: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Playback state after queueing. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                402: components["responses"]["PaymentRequired"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/music/queue/{position}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+                /** @description 1-based position in the up-next queue (`queue[position - 1]` in `MusicState`). */
+                position: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a queued track
+         * @description Same as the `remove` command. `404` when no track is at that
+         *     position, `409` when the bot isn't in voice.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                    /** @description 1-based position in the up-next queue (`queue[position - 1]` in `MusicState`). */
+                    position: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Playback state after the removal. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MusicState"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2731,10 +3042,19 @@ export interface components {
             /** @description Discord webhook URL (empty string when unset). */
             webhook_url: string;
             enabled: boolean;
+            /**
+             * @description Channel of the webhook when the bot created it (`POST
+             *     /logging/channel`); null for a pasted `webhook_url`.
+             */
+            channel_id: string | null;
             /** @description Event types not logged (premium; applied only while powered). */
             disabled_events: components["schemas"]["LogEvent"][];
             /** @description Channels whose message events are not logged (premium; applied only while powered). */
             ignored_channel_ids: string[];
+        };
+        LoggingChannelBody: {
+            /** @description A text or announcement channel in the guild. */
+            channel_id: string;
         };
         LoggingUpdate: {
             webhook_url: string;
@@ -2809,9 +3129,13 @@ export interface components {
         };
         CasesResponse: {
             cases: components["schemas"]["Case"][];
+            /** @description Cases matching the filters */
+            total: number;
             limit: number;
             offset: number;
         };
+        /** @enum {string} */
+        CaseAction: "warn" | "kick" | "ban" | "unban" | "mute" | "unmute" | "timeout" | "untimeout" | "tempban" | "softban";
         PatchCase: {
             reason: string;
         };
@@ -2940,6 +3264,16 @@ export interface components {
         GiveawaysResponse: {
             giveaways: components["schemas"]["Giveaway"][];
         };
+        NewGiveaway: {
+            channel_id: string;
+            prize: string;
+            /** @description Seconds from now until the draw. */
+            duration_secs: number;
+            winners: number;
+        };
+        RerollResponse: {
+            winner_ids: string[];
+        };
         Track: {
             title: string;
             author: string;
@@ -3053,7 +3387,8 @@ export interface components {
         /**
          * @description Actor is blacklisted, or (on `/guilds/{gid}` routes) is not a member of
          *     the guild or is neither its owner nor holds Administrator or Manage
-         *     Server.
+         *     Server. Also returned when the bot lacks a permission it needs in a
+         *     target channel; the message then says which.
          */
         Forbidden: {
             headers: {

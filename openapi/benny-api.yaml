@@ -365,6 +365,9 @@ paths:
         powered returns `402`; removing filters is always allowed. A lapsed
         guild keeps its filters, but they are not applied until it is powered
         again.
+
+        Sending the stored `webhook_url` unchanged keeps `channel_id`; any
+        other URL clears it.
       requestBody:
         required: true
         content:
@@ -381,6 +384,41 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/v1/guilds/{gid}/logging/channel:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    post:
+      tags: [config]
+      summary: Log to a channel through a bot-created webhook
+      description: |
+        Same as the `logging channel` command. Creates a webhook named "Benny
+        Logs" in the channel, stores its URL as the log target, enables
+        logging and keeps the stored filters. If the previous target was a
+        webhook the bot created (`channel_id` was set), that webhook is
+        deleted afterwards; a failed delete is logged, not returned.
+
+        `400` when the channel isn't a text or announcement channel in the
+        guild, `403` when the bot lacks View Channel or Manage Webhooks there,
+        `409` when Discord refuses to create the webhook (e.g. the channel
+        already has the maximum number of webhooks), `503` when the bot's
+        Discord cache isn't ready.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoggingChannelBody" }
+      responses:
+        "200":
+          description: Stored logging config.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoggingConfig" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: sentinel --------------------------------------------------
@@ -649,15 +687,36 @@ paths:
         in: query
         required: false
         schema: { type: integer, minimum: 0, default: 0 }
+      - name: target_id
+        in: query
+        required: false
+        description: Only cases against this user.
+        schema: { type: string }
+      - name: moderator_id
+        in: query
+        required: false
+        description: Only cases this user (or the bot, for automod) took.
+        schema: { type: string }
+      - name: action
+        in: query
+        required: false
+        description: Only cases of this action type.
+        schema: { $ref: "#/components/schemas/CaseAction" }
     get:
       tags: [moderation]
       summary: List moderation cases (newest first, paginated)
+      description: |
+        Filters combine with AND; an empty filter value is ignored. `total`
+        counts every case matching the filters, so `offset + cases.length <
+        total` means there is another page. An unknown `action` or a
+        non-numeric id returns `400`.
       responses:
         "200":
           description: Cases page.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CasesResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1007,6 +1066,36 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
+    post:
+      tags: [features]
+      summary: Start a giveaway
+      description: |
+        Same as `/giveaway start`, hosted by `X-Actor-Id`: stores the
+        giveaway and posts its embed with the Enter button in `channel_id`.
+        `winners` is 1-20, `prize` is 1-200 characters after trimming and
+        `duration_secs` must be positive.
+
+        `400` for a bad field or a channel that isn't a text or announcement
+        channel in the guild, `403` when the bot lacks View Channel, Send
+        Messages or Embed Links there (the message names which), `503` when
+        the bot's Discord cache isn't ready or Discord refused the post (the
+        giveaway is then not kept).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewGiveaway" }
+      responses:
+        "201":
+          description: The started giveaway (`entries` is 0).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Giveaway" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/giveaways/{id}/end:
     parameters:
@@ -1024,6 +1113,33 @@ paths:
         giveaway sweeper (every 30s) draws the winners and edits the message.
       responses:
         "202": { description: Scheduled to end on the next sweep. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/v1/guilds/{gid}/giveaways/{id}/reroll:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+        description: Giveaway id.
+    post:
+      tags: [features]
+      summary: Reroll one winner of an ended giveaway
+      description: |
+        Same as `/giveaway reroll`: draws one new winner from the entries and
+        announces it in the giveaway's channel. `winner_ids` is empty when
+        nobody entered. `409` when the giveaway hasn't ended yet.
+      responses:
+        "200":
+          description: The winner drawn.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RerollResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1133,6 +1249,72 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MusicState" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/v1/guilds/{gid}/music/queue:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    post:
+      tags: [music]
+      summary: Queue a search or URL
+      description: |
+        Same as the `play` command, except it never joins voice: the bot must
+        already be in a voice channel in the guild, otherwise `409` (start
+        playback from Discord first). The query is resolved by Lavalink the
+        same way (known media-host URLs verbatim, anything else searched), a
+        playlist URL queues every track, and the tracks are tagged with
+        `X-Actor-Id` as requester. Starts playback when nothing is playing.
+
+        `400` for an empty query or one with no results, `402`/`400` when the
+        tracks would pass the music queue cap (see `Limits`), `409` when the
+        bot isn't in voice or there is no Lavalink node, `503` when Lavalink
+        failed to load the query.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: { type: string, minLength: 1, description: Search terms or a media URL. }
+              required: [query]
+      responses:
+        "200":
+          description: Playback state after queueing.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MusicState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/v1/guilds/{gid}/music/queue/{position}:
+    parameters:
+      - { $ref: "#/components/parameters/Gid" }
+      - name: position
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+        description: 1-based position in the up-next queue (`queue[position - 1]` in `MusicState`).
+    delete:
+      tags: [music]
+      summary: Remove a queued track
+      description: |
+        Same as the `remove` command. `404` when no track is at that
+        position, `409` when the bot isn't in voice.
+      responses:
+        "200":
+          description: Playback state after the removal.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MusicState" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1286,7 +1468,8 @@ components:
       description: |
         Actor is blacklisted, or (on `/guilds/{gid}` routes) is not a member of
         the guild or is neither its owner nor holds Administrator or Manage
-        Server.
+        Server. Also returned when the bot lacks a permission it needs in a
+        target channel; the message then says which.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -1498,6 +1681,11 @@ components:
           type: string
           description: Discord webhook URL (empty string when unset).
         enabled: { type: boolean }
+        channel_id:
+          type: [string, "null"]
+          description: |
+            Channel of the webhook when the bot created it (`POST
+            /logging/channel`); null for a pasted `webhook_url`.
         disabled_events:
           type: array
           items: { $ref: "#/components/schemas/LogEvent" }
@@ -1506,7 +1694,13 @@ components:
           type: array
           items: { type: string }
           description: Channels whose message events are not logged (premium; applied only while powered).
-      required: [webhook_url, enabled, disabled_events, ignored_channel_ids]
+      required: [webhook_url, enabled, channel_id, disabled_events, ignored_channel_ids]
+
+    LoggingChannelBody:
+      type: object
+      properties:
+        channel_id: { type: string, description: A text or announcement channel in the guild. }
+      required: [channel_id]
 
     LoggingUpdate:
       type: object
@@ -1630,9 +1824,14 @@ components:
         cases:
           type: array
           items: { $ref: "#/components/schemas/Case" }
+        total: { type: integer, description: Cases matching the filters, across all pages. }
         limit: { type: integer }
         offset: { type: integer }
-      required: [cases, limit, offset]
+      required: [cases, total, limit, offset]
+
+    CaseAction:
+      type: string
+      enum: [warn, kick, ban, unban, mute, unmute, timeout, untimeout, tempban, softban]
 
     PatchCase:
       type: object
@@ -1829,6 +2028,24 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Giveaway" }
       required: [giveaways]
+
+    NewGiveaway:
+      type: object
+      properties:
+        channel_id: { type: string }
+        prize: { type: string, minLength: 1, maxLength: 200 }
+        duration_secs: { type: integer, minimum: 1, description: Seconds from now until the draw. }
+        winners: { type: integer, minimum: 1, maximum: 20 }
+      required: [channel_id, prize, duration_secs, winners]
+
+    RerollResponse:
+      type: object
+      properties:
+        winner_ids:
+          type: array
+          items: { type: string }
+          maxItems: 1
+      required: [winner_ids]
 
     Track:
       type: object
