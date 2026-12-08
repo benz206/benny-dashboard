@@ -287,6 +287,10 @@ export const api = {
       method: "PUT",
       body: { volume },
     }),
+  musicQueue: (gid: string, query: string) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/queue`, { method: "POST", body: { query } }),
+  musicRemove: (gid: string, position: number) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/queue/${position}`, { method: "DELETE" }),
 
   me: () => request<Schemas["Me"]>("/me"),
   guildPremium: (gid: string) => request<Schemas["GuildPremium"]>(`${g(gid)}/premium`),

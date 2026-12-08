@@ -1,10 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { fetchMusic, setPaused, setVolume, skipTrack, stopPlayback } from "./actions";
+import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { X } from "lucide-react";
+import {
+  fetchMusic,
+  queueTrack,
+  removeQueued,
+  setPaused,
+  setVolume,
+  skipTrack,
+  stopPlayback,
+} from "./actions";
 import { Panel } from "@/components/ui/panel";
 import { Badge, StatusDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty";
 import { cn } from "@/components/ui/cn";
@@ -25,6 +35,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
   // jumping every POLL_MS. Server reads always win.
   const [position, setPosition] = useState(initial.position_ms);
   const [volumeDraft, setVolumeDraft] = useState(initial.volume);
+  const [query, setQuery] = useState("");
   // While a volume drag is in flight, polls must not yank the slider back.
   const draggingVolume = useRef(false);
 
@@ -67,6 +78,16 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
     });
   }
 
+  function addToQueue(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = query.trim();
+    run(async () => {
+      const res = await queueTrack(guildId, q);
+      if (res.ok) setQuery("");
+      return res;
+    });
+  }
+
   function commitVolume(value: number) {
     draggingVolume.current = false;
     if (value === state.volume) return;
@@ -86,7 +107,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
     return (
       <EmptyState
         title="Not in a voice channel"
-        description="benny joins when someone runs /play. Once it does, this page shows what's playing and lets you drive it."
+        description="benny joins when someone runs /play in Discord. Once it does, this page shows what's playing and lets you queue tracks and drive playback."
       />
     );
   }
@@ -151,7 +172,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
           </>
         ) : (
           <p className="text-sm text-ink-muted">
-            Connected to voice, but nothing is loaded. Queue something with{" "}
+            Connected to voice, but nothing is loaded. Add something to the queue below or with{" "}
             <code className="font-mono text-ink">/play</code>.
           </p>
         )}
@@ -216,12 +237,30 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
           </span>
         </div>
 
+        <form onSubmit={addToQueue} className="flex gap-2">
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search or paste a link"
+            aria-label="Song search or link"
+          />
+          <Button type="submit" variant="secondary" disabled={pending || !query.trim()}>
+            Add to queue
+          </Button>
+        </form>
+
         {state.queue.length === 0 ? (
           <p className="text-sm text-ink-faint">The queue is empty.</p>
         ) : (
           <ol className="space-y-1.5">
             {state.queue.map((t, i) => (
-              <QueueRow key={`${t.title}-${i}`} index={i + 1} track={t} />
+              <QueueRow
+                key={`${t.title}-${i}`}
+                index={i + 1}
+                track={t}
+                disabled={pending}
+                onRemove={() => run(() => removeQueued(guildId, i + 1))}
+              />
             ))}
           </ol>
         )}
@@ -257,7 +296,17 @@ function Progress({ position, length }: { position: number; length: number }) {
   );
 }
 
-function QueueRow({ index, track }: { index: number; track: Track }) {
+function QueueRow({
+  index,
+  track,
+  disabled,
+  onRemove,
+}: {
+  index: number;
+  track: Track;
+  disabled: boolean;
+  onRemove: () => void;
+}) {
   return (
     <li className="flex items-center gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-surface-2/50">
       <span className="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-ink-faint">
@@ -275,6 +324,15 @@ function QueueRow({ index, track }: { index: number; track: Track }) {
       >
         {track.is_stream ? "LIVE" : formatDuration(track.length_ms)}
       </span>
+      <button
+        type="button"
+        onClick={onRemove}
+        disabled={disabled}
+        aria-label={`Remove ${track.title} from the queue`}
+        className="grid size-6 shrink-0 place-items-center rounded-xs text-ink-faint transition-colors hover:bg-surface-2 hover:text-danger disabled:opacity-50"
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
     </li>
   );
 }

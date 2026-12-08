@@ -35,3 +35,11 @@ export async function stopPlayback(guildId: string) {
 export async function setVolume(guildId: string, volume: number) {
   return runGuildMutation<MusicState>(guildId, () => api.musicVolume(guildId, volume));
 }
+
+export async function queueTrack(guildId: string, query: string) {
+  return runGuildMutation<MusicState>(guildId, () => api.musicQueue(guildId, query));
+}
+
+export async function removeQueued(guildId: string, position: number) {
+  return runGuildMutation<MusicState>(guildId, () => api.musicRemove(guildId, position));
+}
