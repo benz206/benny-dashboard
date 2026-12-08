@@ -13,10 +13,16 @@ export default async function RolesPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
-  const result = await loadResource(() => api.getRoles(guildId));
+  const [result, premium] = await Promise.all([
+    loadResource(() => api.getRoles(guildId)),
+    loadResource(() => api.guildPremium(guildId)),
+  ]);
 
   if (!result.ok) {
     return <ResourceError eyebrow="General" title="Roles" message={result.error} />;
+  }
+  if (!premium.ok) {
+    return <ResourceError eyebrow="General" title="Roles" message={premium.error} />;
   }
 
   return (
@@ -26,7 +32,12 @@ export default async function RolesPage({
         title="Roles"
         description="Roles assigned automatically on join, plus sticky roles that persist across rejoins."
       />
-      <RolesForm guildId={guildId} initial={result.data} />
+      <RolesForm
+        guildId={guildId}
+        initial={result.data}
+        limit={premium.data.limits.autoroles}
+        max={premium.data.premium_limits.autoroles}
+      />
     </div>
   );
 }

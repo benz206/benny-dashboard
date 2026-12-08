@@ -55,6 +55,8 @@ export type {
   GiveawaysResponse,
   Track,
   MusicState,
+  GuildPremium,
+  Me,
   CommandInfo,
   CommandParameter,
 } from "@/lib/api-schema-types";
@@ -80,6 +82,8 @@ interface RequestOptions {
   method?: "GET" | "PUT" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   query?: Record<string, string | number | undefined>;
+  actor?: string;
+  headers?: Record<string, string>;
 }
 
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
@@ -101,8 +105,9 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
 
   const headers: Record<string, string> = {
     Authorization: `Bearer ${token}`,
-    "X-Actor-Id": await actorId(),
+    "X-Actor-Id": opts.actor ?? (await actorId()),
     Accept: "application/json",
+    ...opts.headers,
   };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -271,4 +276,21 @@ export const api = {
       method: "PUT",
       body: { volume },
     }),
+
+  me: () => request<Schemas["Me"]>("/me"),
+  guildPremium: (gid: string) => request<Schemas["GuildPremium"]>(`${g(gid)}/premium`),
+  boostGuild: (gid: string) =>
+    request<Schemas["GuildPremium"]>(`${g(gid)}/premium/boost`, { method: "POST" }),
+  syncBilling: (uid: string, body: Schemas["BillingUpdate"]) => {
+    const billingToken = process.env.BENNY_BILLING_TOKEN;
+    if (!billingToken) {
+      throw new BennyApiError(500, "Billing sync is not configured (set BENNY_BILLING_TOKEN).");
+    }
+    return request<Schemas["Me"]>(`/billing/users/${encodeURIComponent(uid)}`, {
+      method: "PUT",
+      body,
+      actor: uid,
+      headers: { "X-Billing-Token": billingToken },
+    });
+  },
 };

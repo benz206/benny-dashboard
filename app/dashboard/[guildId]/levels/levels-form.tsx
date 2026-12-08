@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { saveLevels, saveRewards } from "./actions";
-import { LIMITS, isSnowflake } from "@/lib/validation";
+import { isSnowflake } from "@/lib/validation";
+import { ActionError } from "@/components/dashboard/action-error";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -14,16 +15,20 @@ import { AdvancedSection } from "@/components/dashboard/advanced-mode";
 import { LEVELS_DEFAULTS, countChanged } from "@/lib/defaults";
 import type { LevelsConfig, Reward } from "@/lib/api-schema-types";
 
-type Status = { ok: boolean; message: string } | null;
+type Status = { ok: boolean; message: ReactNode } | null;
 
 export function LevelsForm({
   guildId,
   initial,
   initialRewards,
+  rewardLimit,
+  rewardMax,
 }: {
   guildId: string;
   initial: LevelsConfig;
   initialRewards: Reward[];
+  rewardLimit: number;
+  rewardMax: number;
 }) {
   const [enabled, setEnabled] = useState(initial.enabled);
   const [announce, setAnnounce] = useState(initial.announce);
@@ -161,12 +166,22 @@ export function LevelsForm({
         </Button>
       </div>
 
-      <RewardsEditor guildId={guildId} initial={initialRewards} />
+      <RewardsEditor guildId={guildId} initial={initialRewards} limit={rewardLimit} max={rewardMax} />
     </div>
   );
 }
 
-function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[] }) {
+function RewardsEditor({
+  guildId,
+  initial,
+  limit,
+  max,
+}: {
+  guildId: string;
+  initial: Reward[];
+  limit: number;
+  max: number;
+}) {
   const [rewards, setRewards] = useState(initial);
   const [level, setLevel] = useState("");
   const [roleId, setRoleId] = useState("");
@@ -174,14 +189,14 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
-  const atCap = rewards.length >= LIMITS.levelRewards;
+  const atCap = rewards.length >= max;
 
   function add() {
     const lvl = Number(level);
     if (!Number.isInteger(lvl) || lvl < 1) return setError("Level must be a whole number ≥ 1.");
     if (!isSnowflake(roleId)) return setError("Enter a valid role id.");
     if (rewards.some((r) => r.level === lvl)) return setError("That level already has a reward.");
-    if (atCap) return setError(`At most ${LIMITS.levelRewards} rewards.`);
+    if (atCap) return setError(`At most ${max} rewards.`);
     setRewards((prev) => [...prev, { level: lvl, role_id: roleId.trim() }].sort((a, b) => a.level - b.level));
     setLevel("");
     setRoleId("");
@@ -202,7 +217,10 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
         setRewards(res.data.rewards);
         setStatus({ ok: true, message: "Role rewards saved." });
       } else {
-        setStatus({ ok: false, message: res.error });
+        setStatus({
+          ok: false,
+          message: <ActionError guildId={guildId} error={res.error} needsPower={res.needsPower} />,
+        });
       }
     });
   }
@@ -218,7 +236,7 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
         group
         label="Add a reward"
         hint="benny needs its own role above the reward role to grant it."
-        aside={`${rewards.length} / ${LIMITS.levelRewards}`}
+        aside={`${rewards.length} / ${limit}`}
         error={error ?? undefined}
       >
         <div className="flex gap-2">

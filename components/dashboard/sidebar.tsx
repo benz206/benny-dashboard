@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { Check, ChevronsUpDown, Menu, Server, X } from "lucide-react";
+import { Check, ChevronsUpDown, CreditCard, Menu, Server, X } from "lucide-react";
 import type { DiscordGuild } from "@/types/next-auth";
 import { guildIconUrl, guildMonogram } from "@/lib/guilds";
 import { Logo } from "@/components/brand/logo";
@@ -162,6 +162,15 @@ function UserMenu({ user }: { user: { name: string; avatar: string | null } }) {
           aria-label="Account"
           className="absolute inset-x-0 bottom-full z-50 mb-1.5 overflow-hidden rounded-lg border border-line-strong/70 bg-surface p-1 shadow-xl shadow-black/40"
         >
+          <Link
+            href="/dashboard/account"
+            onClick={() => setOpen(false)}
+            className="flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-[0.8125rem] text-ink-muted hover:bg-surface-2 hover:text-ink-bright"
+          >
+            <CreditCard className="size-4 text-ink-faint" aria-hidden />
+            Account and billing
+          </Link>
+          <div className="my-1 h-px bg-line" />
           <AdvancedModeSwitch />
           <div className="my-1 h-px bg-line" />
           <SignOutMenuItem />

@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import { api, BennyApiError } from "@/lib/api";
 import { getAdvancedMode } from "@/lib/preferences";
 import { automodPresetOf } from "@/lib/defaults";
+import { powerStatus } from "@/lib/premium";
 import { SectionHeading } from "@/components/ui/panel";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Gem } from "lucide-react";
 import { Badge, StatusDot } from "@/components/ui/badge";
 import { Stat } from "@/components/ui/stat";
 import { Callout } from "@/components/ui/callout";
@@ -54,6 +55,7 @@ export default async function GuildOverviewPage({
     starboard,
     automod,
     music,
+    premium,
   } = overview;
 
   const advanced = await getAdvancedMode();
@@ -75,6 +77,7 @@ export default async function GuildOverviewPage({
   const enabledCount = toggles.filter(Boolean).length;
 
   const base = `/dashboard/${guildId}`;
+  const power = powerStatus(premium);
 
   const rows: Record<string, { status: Status; detail: ReactNode }> = {
     prefixes: {
@@ -221,12 +224,35 @@ export default async function GuildOverviewPage({
         />
         {advanced ? (
           <>
-            <Stat className="p-5" label="Prefixes" value={prefixes.prefixes.length} sub="of 15 max" />
-            <Stat className="p-5" label="Autoroles" value={roles.autoroles.length} sub="of 25 max" />
+            <Stat
+              className="p-5"
+              label="Prefixes"
+              value={prefixes.prefixes.length}
+              sub={`of ${premium.limits.prefixes} max`}
+            />
+            <Stat
+              className="p-5"
+              label="Autoroles"
+              value={roles.autoroles.length}
+              sub={`of ${premium.limits.autoroles} max`}
+            />
           </>
         ) : null}
         <Stat className="p-5" label="Tags" value={tagCount ?? "n/a"} sub="Custom responders" />
       </div>
+
+      <Link href={`${base}/premium`} className="group panel card-hover flex items-center gap-4 px-5 py-4">
+        <Gem className="size-4 shrink-0 text-signal" strokeWidth={1.75} aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-ink-faint">Premium</p>
+          <p className="mt-0.5 truncate text-sm text-ink-bright">{power.detail}</p>
+        </div>
+        <Badge tone={power.tone}>
+          <StatusDot state={power.tone === "neutral" ? "off" : power.tone} className="size-1.5" />
+          {power.label}
+        </Badge>
+        <ChevronRight className="size-4 text-ink-faint transition-colors group-hover:text-ink-bright" aria-hidden />
+      </Link>
 
       {showChecklist ? (
         <SetupChecklist

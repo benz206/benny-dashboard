@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { createTag, updateTag, removeTag } from "./actions";
 import { LIMITS, validateTagContent, validateTagName } from "@/lib/validation";
 import { relativeTime } from "@/lib/format";
@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ui/empty";
 import { DiscordPreview, PreviewFrame } from "@/components/discord/discord-preview";
 import { cn } from "@/components/ui/cn";
 import { useAdvancedMode } from "@/components/dashboard/advanced-mode";
+import { ActionError } from "@/components/dashboard/action-error";
 import type { TagResponse } from "@/lib/api-schema-types";
 
 export function TagsManager({
@@ -170,7 +171,7 @@ function tagColor(name: string): string {
   return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length];
 }
 
-type Status = { ok: boolean; message: string } | null;
+type Status = { ok: boolean; message: ReactNode } | null;
 
 function TagCreate({
   guildId,
@@ -199,8 +200,14 @@ function TagCreate({
     setStatus(null);
     startTransition(async () => {
       const res = await createTag(guildId, name.trim().toLowerCase(), content);
-      if (res.ok) onCreated(res.data);
-      else setStatus({ ok: false, message: res.error });
+      if (res.ok) {
+        onCreated(res.data);
+      } else {
+        setStatus({
+          ok: false,
+          message: <ActionError guildId={guildId} error={res.error} needsPower={res.needsPower} />,
+        });
+      }
     });
   }
 

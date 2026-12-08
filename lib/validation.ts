@@ -4,12 +4,9 @@
  */
 
 export const LIMITS = {
-  prefixCount: 15,
   prefixLength: 25,
   tagNameLength: 32,
   tagContentLength: 2000,
-  autoroles: 25,
-  levelRewards: 50,
 } as const;
 
 export const RESERVED_TAG_NAMES = ["tag", "tagtest", "tt", "playground", "testtag"];

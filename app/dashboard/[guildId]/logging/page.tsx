@@ -13,10 +13,16 @@ export default async function LoggingPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
-  const result = await loadResource(() => api.getLogging(guildId));
+  const [result, premium] = await Promise.all([
+    loadResource(() => api.getLogging(guildId)),
+    loadResource(() => api.guildPremium(guildId)),
+  ]);
 
   if (!result.ok) {
     return <ResourceError eyebrow="Messages" title="Logging" message={result.error} />;
+  }
+  if (!premium.ok) {
+    return <ResourceError eyebrow="Messages" title="Logging" message={premium.error} />;
   }
 
   return (
@@ -26,7 +32,7 @@ export default async function LoggingPage({
         title="Event logging"
         description="Forward moderation and server events to a Discord webhook for record-keeping."
       />
-      <LoggingForm guildId={guildId} initial={result.data} />
+      <LoggingForm guildId={guildId} initial={result.data} powered={premium.data.active} />
     </div>
   );
 }
