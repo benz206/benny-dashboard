@@ -88,6 +88,17 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
     });
   }
 
+  function removeTrack(position: number, encoded: string) {
+    setError(null);
+    startTransition(async () => {
+      const res = await removeQueued(guildId, position, encoded);
+      if (res.ok) return apply(res.data);
+      setError(res.error);
+      const fresh = await fetchMusic(guildId);
+      if (fresh.ok) apply(fresh.data);
+    });
+  }
+
   function commitVolume(value: number) {
     draggingVolume.current = false;
     if (value === state.volume) return;
@@ -259,7 +270,7 @@ export function MusicConsole({ guildId, initial }: { guildId: string; initial: M
                 index={i + 1}
                 track={t}
                 disabled={pending}
-                onRemove={() => run(() => removeQueued(guildId, i + 1))}
+                onRemove={() => removeTrack(i + 1, t.encoded)}
               />
             ))}
           </ol>
