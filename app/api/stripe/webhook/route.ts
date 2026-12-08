@@ -87,7 +87,7 @@ export async function POST(request: Request): Promise<Response> {
 
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(await request.text(), signature, secret);
+    event = await stripe().webhooks.constructEventAsync(await request.text(), signature, secret);
   } catch (error) {
     console.warn("Rejected a Stripe webhook that failed signature verification.", error);
     return new Response("Invalid signature.", { status: 400 });
