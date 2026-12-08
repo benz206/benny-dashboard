@@ -31,6 +31,7 @@ export type CreateTag = Schemas["CreateTag"];
 export type PatchTag = Schemas["PatchTag"];
 export type Case = Schemas["Case"];
 export type CasesResponse = Schemas["CasesResponse"];
+export type CaseAction = Schemas["CaseAction"];
 export type Mute = Schemas["Mute"];
 export type MutesResponse = Schemas["MutesResponse"];
 export type LevelsConfig = Schemas["LevelsConfig"];
