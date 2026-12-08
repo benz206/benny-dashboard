@@ -207,6 +207,7 @@ function RewardsEditor({ guildId, initial }: { guildId: string; initial: Reward[
     >
 
       <Field
+        group
         label="Add a reward"
         hint="benny needs its own role above the reward role to grant it."
         aside={`${rewards.length} / ${LIMITS.levelRewards}`}
