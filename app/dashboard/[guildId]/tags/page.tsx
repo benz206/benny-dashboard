@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import { loadResource } from "@/lib/load";
 import { SectionHeading } from "@/components/ui/panel";
+import { buttonVariants } from "@/components/ui/button";
 import { ResourceError } from "@/components/dashboard/resource-error";
 import { TagsManager } from "./tags-manager";
 
@@ -25,6 +27,11 @@ export default async function TagsPage({
         eyebrow="General"
         title="Tags"
         description="Custom TagScript responders. Create, edit and delete the tags members can call in this server."
+        actions={
+          <Link href="/docs/tagscript" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            TagScript reference
+          </Link>
+        }
       />
       <TagsManager guildId={guildId} initial={result.data.tags} />
     </div>

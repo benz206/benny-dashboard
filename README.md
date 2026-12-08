@@ -32,7 +32,7 @@ browser  ──▶  dashboard server (this app)  ──▶  benny /api/v1  ─�
 
 Authorization is enforced in three places:
 
-1. `middleware.ts` gates `/dashboard/**` to authenticated sessions.
+1. `proxy.ts` gates `/dashboard/**` to authenticated sessions.
 2. `lib/guards.ts` re-checks the `MANAGE_GUILD` permission (bit `0x20`) for the
    target guild in every per-guild page and mutation. That check reads the
    guild list stored in the session, which `lib/auth.ts` re-fetches from
@@ -79,6 +79,7 @@ cp .env.example .env.local
 | `BENNY_API_BASE_URL`            | server                 | Bot API base **including `/api/v1`**, e.g. `http://127.0.0.1:8080/api/v1` |
 | `BENNY_API_TOKEN`               | server (**secret**)    | The bot's `dashboard_api_token`. Never exposed to the browser.          |
 | `NEXT_PUBLIC_DISCORD_CLIENT_ID` | browser (public)       | Bot application id, used only to build "invite bot" links               |
+| `NEXT_PUBLIC_SITE_URL`          | server                 | Dashboard origin for Open Graph URLs. Defaults to the Vercel production URL, then localhost |
 
 ### 3. Run
 
@@ -163,7 +164,7 @@ lib/
   guards.ts        session + MANAGE_GUILD re-checks
   permissions.ts   MANAGE_GUILD bit helper
   actions.ts       mutation wrapper (authz + error normalisation + revalidate)
-middleware.ts      gates /dashboard/**
+proxy.ts           gates /dashboard/**
 openapi/           vendored bot spec (mirrors the bot's docs/openapi.yaml)
 ```
 
