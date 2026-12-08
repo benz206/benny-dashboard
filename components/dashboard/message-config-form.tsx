@@ -11,9 +11,11 @@ import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { AdvancedSection } from "@/components/dashboard/advanced-mode";
+import { useAdvancedMode } from "@/components/dashboard/advanced-mode";
+import { EmbedBuilder } from "@/components/dashboard/embed-builder";
 import { DiscordPreview, PreviewFrame, parseEmbed } from "@/components/discord/discord-preview";
 import { GOODBYE_DEFAULT, WELCOME_DEFAULT, type MessagePayload } from "@/lib/templates";
+import { embedErrors, hasEmbedErrors, readEmbed, writeEmbed } from "@/lib/embed";
 
 type SaveAction = (guildId: string, body: MessageConfig) => Promise<ActionResult<MessageConfig>>;
 type Status = { ok: boolean; message: string } | null;
@@ -37,27 +39,25 @@ export function MessageConfigForm({
   action: SaveAction;
   kind: "welcome" | "goodbye";
 }) {
+  const { advanced } = useAdvancedMode();
   const [enabled, setEnabled] = useState(initial.enabled);
   const [channelId, setChannelId] = useState(initial.channel_id ?? "");
   const [message, setMessage] = useState(initial.message);
   const [embed, setEmbed] = useState(initial.embed_json ?? "");
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
   const channelError = channelId.trim() && !isSnowflake(channelId) ? "Must be a channel id." : null;
-  const embedError = (() => {
-    if (!embed.trim()) return null;
-    try {
-      const parsed = JSON.parse(embed);
-      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
-        return "Embed must be a JSON object.";
-      return null;
-    } catch {
-      return "Embed is not valid JSON.";
-    }
-  })();
+  const source = readEmbed(embed);
+  const embedError = source.kind === "invalid" ? source.error : null;
+  const builderErrors = source.kind === "draft" ? embedErrors(source.draft) : null;
+  const builderInvalid = !advanced && builderErrors !== null && hasEmbedErrors(builderErrors);
+  const showBuilder = builderOpen || embed.trim() !== "";
 
-  const blocked = Boolean(channelError || embedError || (enabled && !message.trim()));
+  const blocked = Boolean(
+    channelError || embedError || builderInvalid || (enabled && !message.trim()),
+  );
   const previewEmbed = embedError ? null : parseEmbed(embed);
 
   function insertPlaceholder(token: string) {
@@ -68,6 +68,11 @@ export function MessageConfigForm({
     const template = TEMPLATES[kind];
     setMessage(template.content ?? "");
     setEmbed(template.embed ? JSON.stringify(template.embed, null, 2) : "");
+  }
+
+  function clearEmbed() {
+    setEmbed("");
+    setBuilderOpen(false);
   }
 
   function save() {
@@ -91,6 +96,23 @@ export function MessageConfigForm({
       }
     });
   }
+
+  const rawEmbedField = (
+    <Field
+      label="Embed JSON"
+      hint="Optional. A JSON object describing a rich embed. Leave blank for a plain message."
+      error={embedError ?? undefined}
+    >
+      <Textarea
+        value={embed}
+        onChange={(e) => setEmbed(e.target.value)}
+        placeholder='{ "title": "Welcome!", "color": 16007990 }'
+        rows={4}
+        className="font-mono text-[0.8125rem]"
+        spellCheck={false}
+      />
+    </Field>
+  );
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:items-start">
@@ -149,27 +171,46 @@ export function MessageConfigForm({
           </div>
         </Field>
 
-        <AdvancedSection
-          bare
-          title="Rich embed"
-          customized={embed.trim() ? 1 : 0}
-          invalid={embedError ? 1 : 0}
-        >
-          <Field
-            label="Embed JSON"
-            hint="Optional. A JSON object describing a rich embed. Leave blank for a plain message."
-            error={embedError ?? undefined}
-          >
-            <Textarea
-              value={embed}
-              onChange={(e) => setEmbed(e.target.value)}
-              placeholder='{ "title": "Welcome!", "color": 16007990 }'
-              rows={4}
-              className="font-mono text-[0.8125rem]"
-              spellCheck={false}
-            />
-          </Field>
-        </AdvancedSection>
+        {advanced ? (
+          rawEmbedField
+        ) : (
+          <section className="space-y-5 rounded-md border border-line p-4">
+            <div className="flex items-start justify-between gap-4">
+              <span>
+                <span className="block text-sm font-semibold text-ink-bright">Rich embed</span>
+                <span className="mt-0.5 block text-[0.8125rem] text-ink-muted">
+                  Optional card under the message. TagScript tokens work in its text.
+                </span>
+              </span>
+              {showBuilder ? (
+                <Button variant="ghost" size="sm" onClick={clearEmbed}>
+                  Clear embed
+                </Button>
+              ) : (
+                <Button variant="secondary" size="sm" onClick={() => setBuilderOpen(true)}>
+                  Add embed
+                </Button>
+              )}
+            </div>
+            {source.kind === "draft" && builderErrors && showBuilder ? (
+              <EmbedBuilder
+                draft={source.draft}
+                errors={builderErrors}
+                onChange={(next) => {
+                  setBuilderOpen(true);
+                  setEmbed(writeEmbed(next));
+                }}
+              />
+            ) : null}
+            {source.kind === "custom" ? (
+              <Callout>
+                This embed uses settings the builder can&apos;t edit, so it stays as JSON. Edit it
+                below or in Advanced mode, or clear it to start over.
+              </Callout>
+            ) : null}
+            {source.kind === "draft" ? null : rawEmbedField}
+          </section>
+        )}
 
         {status ? (
           <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout>
