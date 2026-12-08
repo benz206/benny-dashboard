@@ -150,7 +150,7 @@ app/
       prefixes/ roles/ tags/      general config
       welcome/ goodbye/ logging/  messages
       levels/ starboard/          engagement (levels = config + rewards + editable XP)
-      giveaways/                  engagement (list + end early)
+      giveaways/                  engagement (start, end early, reroll)
       sentinel/ automod/          safety
       moderation/                 safety (mute role, warn policy, cases, infractions)
       music/                      live playback state + transport controls
