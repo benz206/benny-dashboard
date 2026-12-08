@@ -2,6 +2,7 @@ import {
   DoorClosed,
   DoorOpen,
   Gavel,
+  Gem,
   Gift,
   LayoutGrid,
   type LucideIcon,
@@ -20,7 +21,13 @@ export type ModuleItem = { slug: string; label: string; icon: LucideIcon };
 type Group = { heading: string | null; items: ModuleItem[] };
 
 export const MODULE_GROUPS: Group[] = [
-  { heading: null, items: [{ slug: "", label: "Overview", icon: LayoutGrid }] },
+  {
+    heading: null,
+    items: [
+      { slug: "", label: "Overview", icon: LayoutGrid },
+      { slug: "premium", label: "Premium", icon: Gem },
+    ],
+  },
   {
     heading: "General",
     items: [

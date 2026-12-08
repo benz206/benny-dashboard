@@ -55,7 +55,6 @@ export type {
   GiveawaysResponse,
   Track,
   MusicState,
-  Limits,
   GuildPremium,
   Me,
 } from "@/lib/api-schema-types";

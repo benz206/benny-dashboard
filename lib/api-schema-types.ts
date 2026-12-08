@@ -48,7 +48,5 @@ export type GiveawaysResponse = Schemas["GiveawaysResponse"];
 export type Track = Schemas["Track"];
 export type MusicState = Schemas["MusicState"];
 export type LogEvent = Schemas["LogEvent"];
-export type Tier = Schemas["Tier"];
-export type Limits = Schemas["Limits"];
 export type GuildPremium = Schemas["GuildPremium"];
 export type Me = Schemas["Me"];
