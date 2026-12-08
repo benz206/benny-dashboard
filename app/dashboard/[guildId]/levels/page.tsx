@@ -22,10 +22,18 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
 
   const [rewards, premium, leaderboard, advanced] = await Promise.all([
     api.getRewards(guildId).catch(() => null),
-    api.guildPremium(guildId).catch(() => null),
+    api.guildPremium(guildId).catch((error: unknown) => {
+      console.error("Could not load the server's premium limits for the levels page.", error);
+      return null;
+    }),
     api.leaderboard(guildId).catch(() => null),
     getAdvancedMode(),
   ]);
+
+  let formError = "Could not load role rewards, so the leveling form is unavailable. Try again in a moment.";
+  if (rewards && !premium) {
+    formError = "Could not load this server's limits, so the leveling form is unavailable. Try again in a moment.";
+  }
 
   return (
     <div className="max-w-2xl space-y-10">
@@ -44,9 +52,7 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
           rewardMax={premium.premium_limits.level_rewards}
         />
       ) : (
-        <Callout tone="danger">
-          Could not load role rewards, so the leveling form is unavailable. Try again in a moment.
-        </Callout>
+        <Callout tone="danger">{formError}</Callout>
       )}
 
       <section className="space-y-3">
