@@ -55,6 +55,8 @@ export type {
   GiveawaysResponse,
   Track,
   MusicState,
+  CommandInfo,
+  CommandParameter,
 } from "@/lib/api-schema-types";
 
 export class BennyApiError extends Error {
@@ -133,6 +135,24 @@ function errorMessage(body: string, fallback: string): string {
     return fallback;
   }
   return data && typeof data === "object" && "error" in data ? String(data.error) : fallback;
+}
+
+/** The bot's public command catalog. It lives outside `/api/v1` and needs no
+ *  token or actor, so it skips `request` and is cached for an hour. */
+export async function fetchCommandCatalog(): Promise<Schemas["CommandInfo"][]> {
+  const base = process.env.BENNY_API_BASE_URL?.replace(/\/$/, "");
+  if (!base?.endsWith("/api/v1")) {
+    throw new BennyApiError(500, "BENNY_API_BASE_URL must be set and end with /api/v1.");
+  }
+  const res = await fetch(`${base.slice(0, -"/api/v1".length)}/commands`, {
+    headers: { Accept: "application/json" },
+    next: { revalidate: 3600 },
+  });
+  if (!res.ok) {
+    throw new BennyApiError(res.status, errorMessage(await res.text(), res.statusText || "Request failed."));
+  }
+  const data: Schemas["CommandInfo"][] = await res.json();
+  return data;
 }
 
 const g = (gid: string) => `/guilds/${encodeURIComponent(gid)}`;

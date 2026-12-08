@@ -47,3 +47,5 @@ export type Giveaway = Schemas["Giveaway"];
 export type GiveawaysResponse = Schemas["GiveawaysResponse"];
 export type Track = Schemas["Track"];
 export type MusicState = Schemas["MusicState"];
+export type CommandInfo = Schemas["CommandInfo"];
+export type CommandParameter = Schemas["CommandParameter"];
