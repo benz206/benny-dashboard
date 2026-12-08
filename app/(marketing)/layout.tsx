@@ -32,6 +32,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
             <Link href="/pricing" className={navLink}>
               Pricing
             </Link>
+            <Link href="/commands" className={navLink}>
+              Commands
+            </Link>
             {authed ? (
               <Link href="/dashboard" className={buttonVariants({ size: "sm" })}>
                 Open dashboard
@@ -56,6 +59,12 @@ export default async function MarketingLayout({ children }: { children: React.Re
             ) : null}
             <Link href="/pricing" className={footerLink}>
               Pricing
+            </Link>
+            <Link href="/commands" className={footerLink}>
+              Commands
+            </Link>
+            <Link href="/docs/tagscript" className={footerLink}>
+              TagScript
             </Link>
             <Link href="/privacy" className={footerLink}>
               Privacy

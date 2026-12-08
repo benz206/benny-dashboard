@@ -50,3 +50,5 @@ export type MusicState = Schemas["MusicState"];
 export type LogEvent = Schemas["LogEvent"];
 export type GuildPremium = Schemas["GuildPremium"];
 export type Me = Schemas["Me"];
+export type CommandInfo = Schemas["CommandInfo"];
+export type CommandParameter = Schemas["CommandParameter"];

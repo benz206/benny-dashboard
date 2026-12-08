@@ -130,6 +130,24 @@ paths:
                 properties:
                   version: { type: string }
                   uptime_secs: { type: integer }
+  /commands:
+    get:
+      tags: [public]
+      summary: Public command catalog
+      description: |
+        Every command a user can run, built once at startup from the command
+        registry. Subcommands are flattened with their full name (e.g.
+        `prefix add`); groups that only hold subcommands, hidden commands, and
+        owner-only commands are omitted.
+      security: []
+      responses:
+        "200":
+          description: The command catalog.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CommandInfo" }
 
   # ---- api meta ----------------------------------------------------------
   /api/v1/stats:
@@ -1303,6 +1321,50 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
+    CommandInfo:
+      type: object
+      properties:
+        name: { type: string, description: "Full name including parent groups, e.g. `prefix add`." }
+        description: { type: [string, "null"] }
+        category: { type: [string, "null"] }
+        aliases: { type: array, items: { type: string }, description: Prefix-only alternative names. }
+        slash: { type: boolean, description: Invocable as a slash command. }
+        prefix: { type: boolean, description: Invocable as a prefix command. }
+        context_menu:
+          type: [string, "null"]
+          description: Name in Discord's Apps context menu; null if not a context-menu command.
+        required_permissions:
+          type: array
+          items: { type: string }
+          description: Human-readable permission names (e.g. `Manage Guild`), including those required by parent groups.
+        parameters:
+          type: array
+          items: { $ref: "#/components/schemas/CommandParameter" }
+      required:
+        [
+          name,
+          description,
+          category,
+          aliases,
+          slash,
+          prefix,
+          context_menu,
+          required_permissions,
+          parameters,
+        ]
+
+    CommandParameter:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: [string, "null"] }
+        required: { type: boolean }
+        type:
+          type: [string, "null"]
+          enum: [string, integer, boolean, user, channel, role, mentionable, number, attachment, null]
+          description: Discord option type; null for prefix-only parameters.
+      required: [name, description, required, type]
+
     Error:
       type: object
       properties:

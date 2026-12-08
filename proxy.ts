@@ -1,4 +1,4 @@
-export { auth as middleware } from "@/lib/auth";
+export { auth as proxy } from "@/lib/auth";
 
 // Gate the dashboard. The `authorized` callback in lib/auth.ts redirects
 // unauthenticated requests to the sign-in page ("/"). Per-guild MANAGE_GUILD
