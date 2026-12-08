@@ -505,7 +505,9 @@ export interface paths {
         /**
          * Replace welcome config
          * @description Upserts the full welcome row and refreshes `welcome_cache`. If
-         *     `embed_json` is provided it must be a JSON **object** string.
+         *     `embed_json` is provided it must be a JSON **object** string, and
+         *     its `timestamp`, if any, an RFC 3339 string or TagScript (400
+         *     otherwise).
          */
         put: {
             parameters: {
@@ -3056,7 +3058,13 @@ export interface components {
             channel_id?: string | null;
             /** @description TagScript template. */
             message: string;
-            /** @description A JSON object string for a custom embed, or null. */
+            /**
+             * @description A JSON object string for a custom embed, or null. Keys: `title`,
+             *     `description`, `url`, `color`, `fields`, `thumbnail.url`,
+             *     `image.url`, `footer.text`, `footer.icon_url`, `author.name`,
+             *     `author.icon_url`, `timestamp` (RFC 3339). String values may use
+             *     TagScript.
+             */
             embed_json?: string | null;
             enabled: boolean;
         };

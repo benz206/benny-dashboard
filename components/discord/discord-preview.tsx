@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Mark } from "@/components/brand/logo";
+import { formatDate } from "@/lib/format";
 import { renderMarkdown, renderInline } from "./markdown";
 
 /*
@@ -22,7 +23,7 @@ export type Embed = {
 };
 
 /** Parse stored embed JSON into exactly what the bot posts: only the keys and
- *  types benny-rs `render_stored_embed` reads. Returns null on anything unusable. */
+ *  types benny-rs `render_embed` reads. Returns null on anything unusable. */
 export function parseEmbed(raw: string | null | undefined): Embed | null {
   if (!raw || !raw.trim()) return null;
   let v: unknown;
@@ -35,13 +36,16 @@ export function parseEmbed(raw: string | null | undefined): Embed | null {
   if (!isRecord(v)) return null;
   const author = isRecord(v.author) ? v.author : {};
   const authorName = str(author.name);
+  const footer = isRecord(v.footer) ? v.footer : {};
+  const footerText = str(footer.text);
   return {
     title: str(v.title),
     description: str(v.description),
     url: str(v.url),
     color: isColor(v.color) ? v.color : undefined,
     author: authorName ? { name: authorName, icon_url: str(author.icon_url) } : undefined,
-    footer: isRecord(v.footer) ? { text: str(v.footer.text) } : undefined,
+    timestamp: displayTimestamp(v.timestamp),
+    footer: footerText ? { text: footerText, icon_url: str(footer.icon_url) } : undefined,
     image: isRecord(v.image) ? { url: str(v.image.url) } : undefined,
     thumbnail: isRecord(v.thumbnail) ? { url: str(v.thumbnail.url) } : undefined,
     fields: Array.isArray(v.fields)
@@ -64,6 +68,14 @@ function isColor(v: unknown): v is number {
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
+}
+
+/** A stored ISO timestamp in the viewer's locale; TagScript shows as written. */
+function displayTimestamp(v: unknown): string | undefined {
+  const s = str(v);
+  if (s === undefined) return undefined;
+  const ms = Date.parse(s);
+  return Number.isNaN(ms) ? s : formatDate(ms / 1000);
 }
 
 function embedColor(c: Embed["color"]): string {
