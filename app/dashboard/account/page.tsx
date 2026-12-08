@@ -69,7 +69,7 @@ export default async function AccountPage({
         {configured ? (
           <div className="flex flex-wrap gap-2">
             {me.stripe_customer_id ? <ManageBillingButton /> : null}
-            {me.tier === "none" ? (
+            {!me.stripe_customer_id || me.tier === "none" ? (
               <Link href="/pricing" className={buttonVariants()}>
                 Subscribe
               </Link>
