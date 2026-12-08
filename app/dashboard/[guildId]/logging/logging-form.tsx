@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
-import { saveLogging } from "./actions";
+import { saveLogging, setLoggingChannel } from "./actions";
 import { isDiscordWebhook, isSnowflake } from "@/lib/validation";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
@@ -45,6 +45,8 @@ export function LoggingForm({
 }) {
   const [enabled, setEnabled] = useState(initial.enabled);
   const [webhook, setWebhook] = useState(initial.webhook_url);
+  const [target, setTarget] = useState({ channelId: initial.channel_id, webhook: initial.webhook_url });
+  const [logChannel, setLogChannel] = useState(initial.channel_id ?? "");
   const [disabledEvents, setDisabledEvents] = useState<LogEvent[]>(initial.disabled_events);
   const [ignored, setIgnored] = useState<string[]>(initial.ignored_channel_ids);
   const [channelDraft, setChannelDraft] = useState("");
@@ -54,7 +56,7 @@ export function LoggingForm({
 
   const webhookError =
     webhook.trim() && !isDiscordWebhook(webhook) ? "Must be a Discord webhook URL." : null;
-  const enableError = enabled && !webhook.trim() ? "Add a webhook before enabling logging." : null;
+  const enableError = enabled && !webhook.trim() ? "Pick a log channel before enabling logging." : null;
   const blocked = Boolean(webhookError || enableError);
   const ignoredFull = ignored.length >= MAX_IGNORED_CHANNELS;
 
@@ -72,6 +74,30 @@ export function LoggingForm({
     setChannelError(null);
   }
 
+  function applyTarget(config: LoggingConfig) {
+    setTarget({ channelId: config.channel_id, webhook: config.webhook_url });
+    setLogChannel(config.channel_id ?? "");
+    setWebhook(config.webhook_url);
+    setEnabled(config.enabled);
+  }
+
+  function fail(error: string, needsPower?: boolean) {
+    setStatus({
+      ok: false,
+      message: <ActionError guildId={guildId} error={error} needsPower={needsPower} />,
+    });
+  }
+
+  function logHere() {
+    setStatus(null);
+    startTransition(async () => {
+      const res = await setLoggingChannel(guildId, logChannel);
+      if (!res.ok) return fail(res.error, res.needsPower);
+      applyTarget(res.data);
+      setStatus({ ok: true, message: "Logging to that channel now." });
+    });
+  }
+
   function save() {
     setStatus(null);
     startTransition(async () => {
@@ -81,18 +107,11 @@ export function LoggingForm({
         disabled_events: disabledEvents,
         ignored_channel_ids: ignored,
       });
-      if (res.ok) {
-        setEnabled(res.data.enabled);
-        setWebhook(res.data.webhook_url);
-        setDisabledEvents(res.data.disabled_events);
-        setIgnored(res.data.ignored_channel_ids);
-        setStatus({ ok: true, message: "Logging settings saved." });
-      } else {
-        setStatus({
-          ok: false,
-          message: <ActionError guildId={guildId} error={res.error} needsPower={res.needsPower} />,
-        });
-      }
+      if (!res.ok) return fail(res.error, res.needsPower);
+      applyTarget(res.data);
+      setDisabledEvents(res.data.disabled_events);
+      setIgnored(res.data.ignored_channel_ids);
+      setStatus({ ok: true, message: "Logging settings saved." });
     });
   }
 
@@ -102,7 +121,7 @@ export function LoggingForm({
         <span>
           <span className="block text-sm font-semibold text-ink">Event logging</span>
           <span className="mt-0.5 block text-[0.8125rem] text-ink-faint">
-            Stream server events to a Discord webhook.
+            Post server events to a channel.
           </span>
         </span>
         <Switch checked={enabled} onCheckedChange={setEnabled} label="Enabled" />
@@ -111,17 +130,48 @@ export function LoggingForm({
       <div className="rule-fade" />
 
       <Field
-        label="Webhook URL"
-        hint="Server Settings → Integrations → Webhooks → Copy Webhook URL."
-        error={webhookError ?? enableError ?? undefined}
+        label="Log channel"
+        hint={
+          <>
+            Logging to <LogTarget channelId={target.channelId} webhook={target.webhook} />. benny
+            posts through a webhook it creates in the channel.
+          </>
+        }
+        error={enableError ?? undefined}
       >
-        <MonoInput
-          value={webhook}
-          onChange={(e) => setWebhook(e.target.value)}
-          placeholder="https://discord.com/api/webhooks/…"
-          type="url"
-        />
+        <div className="flex gap-2">
+          <ChannelPicker value={logChannel} onChange={setLogChannel} noneLabel="Select a channel" />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={logHere}
+            disabled={pending || !logChannel || logChannel === target.channelId}
+          >
+            Log here
+          </Button>
+        </div>
       </Field>
+
+      <AdvancedSection
+        bare
+        title="Custom webhook"
+        description="Send logs to a webhook you created instead."
+        customized={target.channelId === null && target.webhook ? 1 : 0}
+        invalid={webhookError ? 1 : 0}
+      >
+        <Field
+          label="Webhook URL"
+          hint="Server Settings → Integrations → Webhooks → Copy Webhook URL."
+          error={webhookError ?? undefined}
+        >
+          <MonoInput
+            value={webhook}
+            onChange={(e) => setWebhook(e.target.value)}
+            placeholder="https://discord.com/api/webhooks/…"
+            type="url"
+          />
+        </Field>
+      </AdvancedSection>
 
       <AdvancedSection bare title="Filters" customized={disabledEvents.length + ignored.length}>
         {powered ? null : (
@@ -222,4 +272,10 @@ export function LoggingForm({
       </div>
     </Panel>
   );
+}
+
+function LogTarget({ channelId, webhook }: { channelId: string | null; webhook: string }) {
+  if (channelId) return <ChannelName id={channelId} />;
+  if (webhook) return <span className="text-ink-bright">a custom webhook</span>;
+  return <span className="text-ink-bright">nowhere yet</span>;
 }

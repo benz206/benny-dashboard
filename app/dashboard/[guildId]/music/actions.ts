@@ -35,3 +35,12 @@ export async function stopPlayback(guildId: string) {
 export async function setVolume(guildId: string, volume: number) {
   return runGuildMutation<MusicState>(guildId, () => api.musicVolume(guildId, volume));
 }
+
+export async function queueTrack(guildId: string, query: string) {
+  return runGuildMutation<MusicState>(guildId, () => api.musicQueue(guildId, query));
+}
+
+/** Remove the track at `position`, only if it is still `expected` (its `encoded`). */
+export async function removeQueued(guildId: string, position: number, expected: string) {
+  return runGuildMutation<MusicState>(guildId, () => api.musicRemove(guildId, position, expected));
+}

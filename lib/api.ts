@@ -1,7 +1,7 @@
 import "server-only";
 
 import { auth } from "@/lib/auth";
-import type { components } from "@/lib/api-schema";
+import type { components, paths } from "@/lib/api-schema";
 
 /**
  * Server-only Backend-for-Frontend client for the benny-rs control-plane API.
@@ -16,6 +16,8 @@ import type { components } from "@/lib/api-schema";
  */
 
 type Schemas = components["schemas"];
+
+export type CaseQuery = NonNullable<paths["/api/v1/guilds/{gid}/cases"]["parameters"]["query"]>;
 
 export type {
   Stats,
@@ -185,6 +187,11 @@ export const api = {
   getLogging: (gid: string) => request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`),
   putLogging: (gid: string, body: Schemas["LoggingUpdate"]) =>
     request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`, { method: "PUT", body }),
+  setLoggingChannel: (gid: string, channelId: string) =>
+    request<Schemas["LoggingConfig"]>(`${g(gid)}/logging/channel`, {
+      method: "POST",
+      body: { channel_id: channelId },
+    }),
 
   getSentinel: (gid: string) => request<Schemas["SentinelConfig"]>(`${g(gid)}/sentinel`),
   putSentinel: (gid: string, body: Schemas["SentinelConfig"]) =>
@@ -246,8 +253,8 @@ export const api = {
     request<Schemas["StarboardPosts"]>(`${g(gid)}/starboard/posts`, { query: { limit, offset } }),
 
   // moderation: case log and timed infractions
-  cases: (gid: string, limit = 25, offset = 0) =>
-    request<Schemas["CasesResponse"]>(`${g(gid)}/cases`, { query: { limit, offset } }),
+  cases: (gid: string, query: CaseQuery) =>
+    request<Schemas["CasesResponse"]>(`${g(gid)}/cases`, { query }),
   patchCase: (gid: string, n: number, reason: string) =>
     request<Schemas["Case"]>(`${g(gid)}/cases/${n}`, { method: "PATCH", body: { reason } }),
   deleteCase: (gid: string, n: number) =>
@@ -259,6 +266,10 @@ export const api = {
   giveaways: (gid: string) => request<Schemas["GiveawaysResponse"]>(`${g(gid)}/giveaways`),
   endGiveaway: (gid: string, id: number) =>
     request<void>(`${g(gid)}/giveaways/${id}/end`, { method: "POST" }),
+  startGiveaway: (gid: string, body: Schemas["NewGiveaway"]) =>
+    request<Schemas["Giveaway"]>(`${g(gid)}/giveaways`, { method: "POST", body }),
+  rerollGiveaway: (gid: string, id: number) =>
+    request<Schemas["RerollResponse"]>(`${g(gid)}/giveaways/${id}/reroll`, { method: "POST" }),
 
   // music: live Lavalink state plus transport controls
   music: (gid: string) => request<Schemas["MusicState"]>(`${g(gid)}/music`),
@@ -275,6 +286,13 @@ export const api = {
     request<Schemas["MusicState"]>(`${g(gid)}/music/volume`, {
       method: "PUT",
       body: { volume },
+    }),
+  musicQueue: (gid: string, query: string) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/queue`, { method: "POST", body: { query } }),
+  musicRemove: (gid: string, position: number, expected: string) =>
+    request<Schemas["MusicState"]>(`${g(gid)}/music/queue/${position}`, {
+      method: "DELETE",
+      query: { expected },
     }),
 
   me: () => request<Schemas["Me"]>("/me"),

@@ -38,11 +38,13 @@ export async function runGuildMutation<T>(
   }
 }
 
-/** User-facing message for a failed guild action. The bot answers 403 when the
- *  actor lost Manage Server or the guild, and also when they are blacklisted. */
+/** User-facing message for a failed guild action. The bot answers a bare 403
+ *  ("forbidden") when the actor lost Manage Server or the guild, and also when
+ *  they are blacklisted; a 403 that names a reason (the bot lacks a permission
+ *  in the target channel) passes through. */
 export function actionErrorMessage(error: unknown, fallback: string): string {
   if (!(error instanceof BennyApiError)) return fallback;
-  if (error.status === 403) return NO_LONGER_MANAGE_MESSAGE;
+  if (error.status === 403 && error.message === "forbidden") return NO_LONGER_MANAGE_MESSAGE;
   if (error.status === 402) return NEEDS_POWER_MESSAGE;
   return error.message;
 }

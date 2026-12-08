@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { loadResource } from "@/lib/load";
-import { relativeTime, formatDate } from "@/lib/format";
+import { relativeTime, formatDate, plural } from "@/lib/format";
 import { SectionHeading } from "@/components/ui/panel";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { MuteRoleForm } from "./mute-role-form";
 import { WarnPolicyForm } from "./warn-policy-form";
 import { CaseRow } from "./case-row";
 import { LiftButton } from "./lift-button";
+import { CASE_ACTIONS, CaseFiltersForm, type CaseFilters } from "./case-filters";
 
 export const metadata: Metadata = { title: "Moderation" };
 
@@ -25,12 +26,23 @@ export default async function ModerationPage({
   searchParams,
 }: {
   params: Promise<{ guildId: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    target_id?: string;
+    moderator_id?: string;
+    action?: string;
+  }>;
 }) {
   const { guildId } = await params;
-  const { page: pageParam } = await searchParams;
-  const page = Math.max(1, Number(pageParam) || 1);
+  const query = await searchParams;
+  const page = Math.max(1, Number(query.page) || 1);
   const offset = (page - 1) * PAGE_SIZE;
+  const filters: CaseFilters = {
+    target_id: query.target_id?.trim() || undefined,
+    moderator_id: query.moderator_id?.trim() || undefined,
+    action: CASE_ACTIONS.find((a) => a === query.action),
+  };
+  const filtered = Boolean(filters.target_id || filters.moderator_id || filters.action);
 
   const config = await loadResource(() => api.getModeration(guildId));
   if (!config.ok) {
@@ -38,7 +50,7 @@ export default async function ModerationPage({
   }
 
   const [cases, mutes, warnPolicy] = await Promise.all([
-    api.cases(guildId, PAGE_SIZE, offset).catch(() => null),
+    loadResource(() => api.cases(guildId, { ...filters, limit: PAGE_SIZE, offset })),
     api.mutes(guildId).catch(() => null),
     api.getWarnPolicy(guildId).catch(() => null),
   ]);
@@ -114,17 +126,12 @@ export default async function ModerationPage({
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-ink-bright">Case log</h2>
 
-        {!cases ? (
-          <Callout tone="danger">Could not load the case log.</Callout>
-        ) : cases.cases.length === 0 ? (
-          <EmptyState
-            title={page > 1 ? "No more cases" : "No cases yet"}
-            description={
-              page > 1
-                ? "You've reached the end of the case log."
-                : "Moderation actions taken in this server will appear here."
-            }
-          />
+        <CaseFiltersForm guildId={guildId} filters={filters} />
+
+        {!cases.ok ? (
+          <Callout tone="danger">{cases.error}</Callout>
+        ) : cases.data.cases.length === 0 ? (
+          <EmptyCases page={page} filtered={filtered} />
         ) : (
           <Table>
             <THead>
@@ -138,7 +145,7 @@ export default async function ModerationPage({
               </tr>
             </THead>
             <TBody>
-              {cases.cases.map((c) => (
+              {cases.data.cases.map((c) => (
                 <CaseRow
                   key={c.case_number}
                   guildId={guildId}
@@ -157,16 +164,15 @@ export default async function ModerationPage({
         <div className="flex items-center justify-between pt-2">
           <span className="text-xs text-ink-faint">
             Page {page}
-            {cases ? ` · ${cases.cases.length} shown` : ""}
+            {cases.ok ? ` of ${pageCount(cases.data.total)} · ${plural(cases.data.total, "case")}` : ""}
           </span>
           <div className="flex gap-2">
-            <PageLink guildId={guildId} page={page - 1} disabled={page <= 1}>
+            <PageLink href={casesHref(guildId, filters, page - 1)} disabled={page <= 1}>
               ← Newer
             </PageLink>
             <PageLink
-              guildId={guildId}
-              page={page + 1}
-              disabled={!cases || cases.cases.length < PAGE_SIZE}
+              href={casesHref(guildId, filters, page + 1)}
+              disabled={!cases.ok || offset + cases.data.cases.length >= cases.data.total}
             >
               Older →
             </PageLink>
@@ -177,14 +183,41 @@ export default async function ModerationPage({
   );
 }
 
+function EmptyCases({ page, filtered }: { page: number; filtered: boolean }) {
+  if (page > 1) {
+    return <EmptyState title="No more cases" description="You've reached the end of the case log." />;
+  }
+  if (filtered) {
+    return <EmptyState title="No matching cases" description="No cases match these filters." />;
+  }
+  return (
+    <EmptyState
+      title="No cases yet"
+      description="Moderation actions taken in this server will appear here."
+    />
+  );
+}
+
+function pageCount(total: number): number {
+  return Math.max(1, Math.ceil(total / PAGE_SIZE));
+}
+
+function casesHref(guildId: string, filters: CaseFilters, page: number): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value);
+  }
+  if (page > 1) params.set("page", String(page));
+  const search = params.toString();
+  return `/dashboard/${guildId}/moderation${search ? `?${search}` : ""}`;
+}
+
 function PageLink({
-  guildId,
-  page,
+  href,
   disabled,
   children,
 }: {
-  guildId: string;
-  page: number;
+  href: string;
   disabled?: boolean;
   children: React.ReactNode;
 }) {
@@ -197,7 +230,7 @@ function PageLink({
   }
   return (
     <Link
-      href={`/dashboard/${guildId}/moderation?page=${page}`}
+      href={href}
       className={buttonVariants({ variant: "secondary", size: "sm" })}
     >
       {children}
