@@ -679,7 +679,9 @@ export interface paths {
          *     again.
          *
          *     Sending the stored `webhook_url` unchanged keeps `channel_id`; any
-         *     other URL clears it.
+         *     other URL clears it, and if the stored webhook was one the bot created
+         *     (`channel_id` set) the bot deletes it after saving. A failed delete is
+         *     logged, not returned.
          */
         put: {
             parameters: {
@@ -741,11 +743,15 @@ export interface paths {
          *     webhook the bot created (`channel_id` was set), that webhook is
          *     deleted afterwards; a failed delete is logged, not returned.
          *
+         *     The webhook URL can post into the channel, so the actor (as well as
+         *     the bot) must have View Channel and Manage Webhooks there.
+         *
          *     `400` when the channel isn't a text or announcement channel in the
-         *     guild, `403` when the bot lacks View Channel or Manage Webhooks there,
-         *     `409` when Discord refuses to create the webhook (e.g. the channel
-         *     already has the maximum number of webhooks), `503` when the bot's
-         *     Discord cache isn't ready.
+         *     guild; `403` when the actor or the bot lacks View Channel or Manage
+         *     Webhooks there (the message says whose); `409` when Discord refuses
+         *     to create the webhook (e.g. the channel already has the maximum number
+         *     of webhooks); `503` when the bot's Discord cache isn't ready or the
+         *     actor's member lookup failed.
          */
         post: {
             parameters: {
@@ -2195,13 +2201,15 @@ export interface paths {
          * @description Same as `/giveaway start`, hosted by `X-Actor-Id`: stores the
          *     giveaway and posts its embed with the Enter button in `channel_id`.
          *     `winners` is 1-20, `prize` is 1-200 characters after trimming and
-         *     `duration_secs` must be positive.
+         *     `duration_secs` is at least 10. Announcements only ping the winners;
+         *     a prize can't mention roles or `@everyone`.
          *
          *     `400` for a bad field or a channel that isn't a text or announcement
-         *     channel in the guild, `403` when the bot lacks View Channel, Send
-         *     Messages or Embed Links there (the message names which), `503` when
-         *     the bot's Discord cache isn't ready or Discord refused the post (the
-         *     giveaway is then not kept).
+         *     channel in the guild; `403` when the bot lacks View Channel, Send
+         *     Messages or Embed Links there, or the actor lacks View Channel or Send
+         *     Messages there (the message says whose and which); `503` when the
+         *     bot's Discord cache isn't ready, the actor's member lookup failed, or
+         *     Discord refused the post (the giveaway is then not kept).
          */
         post: {
             parameters: {
@@ -2674,7 +2682,14 @@ export interface paths {
     };
     "/api/v1/guilds/{gid}/music/queue/{position}": {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description The `encoded` of the track the caller means to remove. When given
+                 *     and the track now at `position` differs (the queue moved, e.g. a
+                 *     track finished), nothing is removed and the response is `409`.
+                 */
+                expected?: string;
+            };
             header?: never;
             path: {
                 /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
@@ -2689,12 +2704,21 @@ export interface paths {
         post?: never;
         /**
          * Remove a queued track
-         * @description Same as the `remove` command. `404` when no track is at that
-         *     position, `409` when the bot isn't in voice.
+         * @description Same as the `remove` command. Send `expected` so a queue that moved
+         *     since the last read can't make this remove the wrong track. `404`
+         *     when no track is at that position; `409` when the bot isn't in voice
+         *     or the track there isn't `expected`.
          */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    /**
+                     * @description The `encoded` of the track the caller means to remove. When given
+                     *     and the track now at `position` differs (the queue moved, e.g. a
+                     *     track finished), nothing is removed and the response is `409`.
+                     */
+                    expected?: string;
+                };
                 header?: never;
                 path: {
                     /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
@@ -3275,6 +3299,11 @@ export interface components {
             winner_ids: string[];
         };
         Track: {
+            /**
+             * @description Lavalink's opaque track id. Pass it as `expected` to
+             *     `DELETE /music/queue/{position}`.
+             */
+            encoded: string;
             title: string;
             author: string;
             uri?: string | null;
@@ -3387,8 +3416,10 @@ export interface components {
         /**
          * @description Actor is blacklisted, or (on `/guilds/{gid}` routes) is not a member of
          *     the guild or is neither its owner nor holds Administrator or Manage
-         *     Server. Also returned when the bot lacks a permission it needs in a
-         *     target channel; the message then says which.
+         *     Server. Also returned when the bot, or the actor, lacks a permission
+         *     an action needs in a target channel; the message says whose and which
+         *     ("The bot needs the ... permission(s) in that channel." or "You need
+         *     the ... permission(s) in that channel.").
          */
         Forbidden: {
             headers: {
