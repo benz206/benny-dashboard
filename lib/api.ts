@@ -114,17 +114,25 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
 
   const text = await res.text();
-  const data: unknown = text ? JSON.parse(text) : undefined;
 
   if (!res.ok) {
-    const message =
-      data && typeof data === "object" && "error" in data
-        ? String((data as { error: unknown }).error)
-        : res.statusText || "Request failed.";
-    throw new BennyApiError(res.status, message);
+    throw new BennyApiError(res.status, errorMessage(text, res.statusText || "Request failed."));
   }
 
+  const data: unknown = text ? JSON.parse(text) : undefined;
   return data as T;
+}
+
+/** The bot's `{ "error": "..." }` message, or `fallback` when the body isn't
+ *  that JSON shape (e.g. an HTML 502 page from a tunnel or proxy). */
+function errorMessage(body: string, fallback: string): string {
+  let data: unknown;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    return fallback;
+  }
+  return data && typeof data === "object" && "error" in data ? String(data.error) : fallback;
 }
 
 const g = (gid: string) => `/guilds/${encodeURIComponent(gid)}`;

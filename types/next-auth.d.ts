@@ -13,7 +13,7 @@ export interface DiscordGuild {
 
 declare module "next-auth" {
   interface Session {
-    /** Manageable guilds (MANAGE_GUILD) the user belongs to, resolved at sign-in. */
+    /** Manageable guilds (MANAGE_GUILD) the user belongs to, refreshed every few minutes. */
     guilds: DiscordGuild[];
     user: {
       /** The user's Discord id, forwarded to the bot API as `X-Actor-Id`. */
@@ -31,4 +31,17 @@ declare module "next-auth" {
 export interface BennyToken {
   discordId?: string;
   guilds?: DiscordGuild[];
+  /** Discord OAuth tokens, used to refresh `guilds`. */
+  discordTokens?: DiscordTokens;
+  /** When `guilds` was last read from Discord (ms since epoch). */
+  guildsFetchedAt?: number;
+  /** After a transient Discord failure, don't retry the refresh before this (ms since epoch). */
+  guildsRetryAt?: number;
+}
+
+/** Discord OAuth credentials. `expiresAt` is when the access token expires (ms since epoch). */
+export interface DiscordTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
 }

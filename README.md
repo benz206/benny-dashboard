@@ -34,8 +34,13 @@ Authorization is enforced in three places:
 
 1. `middleware.ts` gates `/dashboard/**` to authenticated sessions.
 2. `lib/guards.ts` re-checks the `MANAGE_GUILD` permission (bit `0x20`) for the
-   target guild in every per-guild page and mutation.
-3. The bot's API is the final enforcer of every limit and permission.
+   target guild in every per-guild page and mutation. That check reads the
+   guild list stored in the session, which `lib/auth.ts` re-fetches from
+   Discord once it is more than 5 minutes old.
+3. The bot's API is the final enforcer: every `/guilds/{gid}` request checks
+   that the `X-Actor-Id` user is the guild's owner or holds Administrator or
+   Manage Server, resolved from Discord on the bot side (memoized for 60s), and
+   answers `403` otherwise. The bot also enforces every input limit.
 
 ---
 
