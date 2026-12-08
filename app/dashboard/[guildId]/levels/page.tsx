@@ -20,8 +20,9 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
     return <ResourceError eyebrow="Engagement" title="Levels" message={config.error} />;
   }
 
-  const [rewards, leaderboard, advanced] = await Promise.all([
+  const [rewards, premium, leaderboard, advanced] = await Promise.all([
     api.getRewards(guildId).catch(() => null),
+    api.guildPremium(guildId).catch(() => null),
     api.leaderboard(guildId).catch(() => null),
     getAdvancedMode(),
   ]);
@@ -34,8 +35,14 @@ export default async function LevelsPage({ params }: { params: Promise<{ guildId
         description={`XP for chatting, levels on a cubic curve, and roles granted at milestones.${advanced ? " Click a member's XP to change it." : ""}`}
       />
 
-      {rewards ? (
-        <LevelsForm guildId={guildId} initial={config.data} initialRewards={rewards.rewards} />
+      {rewards && premium ? (
+        <LevelsForm
+          guildId={guildId}
+          initial={config.data}
+          initialRewards={rewards.rewards}
+          rewardLimit={premium.limits.level_rewards}
+          rewardMax={premium.premium_limits.level_rewards}
+        />
       ) : (
         <Callout tone="danger">
           Could not load role rewards, so the leveling form is unavailable. Try again in a moment.

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { saveRoles } from "./actions";
-import { LIMITS, isSnowflake } from "@/lib/validation";
+import { isSnowflake } from "@/lib/validation";
+import { ActionError } from "@/components/dashboard/action-error";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
 import { RoleName, RolePicker } from "@/components/dashboard/directory";
@@ -11,14 +12,18 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import type { RolesConfig } from "@/lib/api-schema-types";
 
-type Status = { ok: boolean; message: string } | null;
+type Status = { ok: boolean; message: ReactNode } | null;
 
 export function RolesForm({
   guildId,
   initial,
+  limit,
+  max,
 }: {
   guildId: string;
   initial: RolesConfig;
+  limit: number;
+  max: number;
 }) {
   const [autoroles, setAutoroles] = useState<string[]>(initial.autoroles);
   const [sticky, setSticky] = useState(initial.sticky_enabled);
@@ -27,13 +32,13 @@ export function RolesForm({
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
-  const atCap = autoroles.length >= LIMITS.autoroles;
+  const atCap = autoroles.length >= max;
 
   function add() {
     const value = draft.trim();
     if (!isSnowflake(value)) return setError("Enter a valid role id.");
     if (autoroles.includes(value)) return setError("That role is already in the list.");
-    if (atCap) return setError(`At most ${LIMITS.autoroles} autoroles.`);
+    if (atCap) return setError(`At most ${max} autoroles.`);
     setAutoroles((prev) => [...prev, value]);
     setDraft("");
     setError(null);
@@ -54,7 +59,10 @@ export function RolesForm({
         setSticky(res.data.sticky_enabled);
         setStatus({ ok: true, message: "Role settings saved." });
       } else {
-        setStatus({ ok: false, message: res.error });
+        setStatus({
+          ok: false,
+          message: <ActionError guildId={guildId} error={res.error} needsPower={res.needsPower} />,
+        });
       }
     });
   }
@@ -76,7 +84,7 @@ export function RolesForm({
       <Field
         label="Add an autorole"
         hint="Roles granted automatically when a member joins."
-        aside={`${autoroles.length} / ${LIMITS.autoroles}`}
+        aside={`${autoroles.length} / ${limit}`}
         error={error ?? undefined}
       >
         <div className="flex gap-2">

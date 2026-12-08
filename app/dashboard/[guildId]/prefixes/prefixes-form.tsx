@@ -1,22 +1,27 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { savePrefixes } from "./actions";
 import { LIMITS, validatePrefix } from "@/lib/validation";
+import { ActionError } from "@/components/dashboard/action-error";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 
-type Status = { ok: boolean; message: string } | null;
+type Status = { ok: boolean; message: ReactNode } | null;
 
 export function PrefixesForm({
   guildId,
   initial,
+  limit,
+  max,
 }: {
   guildId: string;
   initial: string[];
+  limit: number;
+  max: number;
 }) {
   const [prefixes, setPrefixes] = useState<string[]>(initial);
   const [draft, setDraft] = useState("");
@@ -24,7 +29,7 @@ export function PrefixesForm({
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
-  const atCap = prefixes.length >= LIMITS.prefixCount;
+  const atCap = prefixes.length >= max;
   const dirty = JSON.stringify(prefixes) !== JSON.stringify(initial);
 
   function add() {
@@ -32,7 +37,7 @@ export function PrefixesForm({
     const err = validatePrefix(value);
     if (err) return setError(err);
     if (prefixes.includes(value)) return setError("That prefix is already in the list.");
-    if (atCap) return setError(`At most ${LIMITS.prefixCount} prefixes.`);
+    if (atCap) return setError(`At most ${max} prefixes.`);
     setPrefixes((prev) => [...prev, value]);
     setDraft("");
     setError(null);
@@ -52,7 +57,10 @@ export function PrefixesForm({
         setPrefixes(res.data.prefixes);
         setStatus({ ok: true, message: "Prefixes saved." });
       } else {
-        setStatus({ ok: false, message: res.error });
+        setStatus({
+          ok: false,
+          message: <ActionError guildId={guildId} error={res.error} needsPower={res.needsPower} />,
+        });
       }
     });
   }
@@ -62,7 +70,7 @@ export function PrefixesForm({
       <Field
         label="Add a prefix"
         hint={`Trimmed, max ${LIMITS.prefixLength} characters, no “:|:”. Leave the list empty to use the global default.`}
-        aside={`${prefixes.length} / ${LIMITS.prefixCount}`}
+        aside={`${prefixes.length} / ${limit}`}
         error={error ?? undefined}
       >
         <div className="flex gap-2">
