@@ -8,7 +8,7 @@ import { renderMarkdown, renderInline } from "./markdown";
  */
 
 type EmbedField = { name?: string; value?: string; inline?: boolean };
-type Embed = {
+export type Embed = {
   title?: string;
   description?: string;
   url?: string;
@@ -96,7 +96,7 @@ function AppBadge() {
   );
 }
 
-function EmbedView({ embed }: { embed: Embed }) {
+export function EmbedView({ embed }: { embed: Embed }) {
   const accent = embedColor(embed.color);
   const fields = (embed.fields ?? []).filter((f) => f && (f.name || f.value));
 
@@ -222,6 +222,251 @@ function EmbedView({ embed }: { embed: Embed }) {
   );
 }
 
+export type Author = { kind: "bot"; name: string } | { kind: "user"; name: string; color: string };
+
+function UserAvatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
+  return (
+    <span
+      aria-hidden
+      style={{
+        display: "grid",
+        placeItems: "center",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: color,
+        color: "#fff",
+        fontWeight: 600,
+        fontSize: size * 0.4,
+        flex: "none",
+      }}
+    >
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+function authorColor(author: Author): string {
+  return author.kind === "user" ? author.color : "var(--dc-text-strong)";
+}
+
+export function MessageRow({
+  author,
+  timestamp = "Today at 11:42 AM",
+  header,
+  children,
+}: {
+  author: Author;
+  timestamp?: string;
+  header?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div style={{ padding: "8px 16px" }}>
+      {header}
+      <div style={{ display: "flex", gap: 16 }}>
+        {author.kind === "bot" ? <BotAvatar /> : <UserAvatar name={author.name} color={author.color} />}
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
+            <span style={{ fontSize: "1rem", fontWeight: 500, color: authorColor(author) }}>
+              {author.name}
+            </span>
+            {author.kind === "bot" ? <AppBadge /> : null}
+            <span style={{ fontSize: "0.75rem", color: "var(--dc-faint)" }}>{timestamp}</span>
+          </div>
+          <div style={{ fontSize: "0.9375rem", color: "var(--dc-text)" }}>{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CommandHeader({ user, command }: { user: Author; command: string }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 4,
+        marginLeft: 20,
+        marginBottom: 4,
+        fontSize: "0.8125rem",
+        color: "var(--dc-muted)",
+      }}
+    >
+      <span
+        aria-hidden
+        style={{
+          width: 30,
+          height: 10,
+          marginTop: 8,
+          borderLeft: "2px solid var(--dc-divider)",
+          borderTop: "2px solid var(--dc-divider)",
+          borderTopLeftRadius: 6,
+          flex: "none",
+        }}
+      />
+      {user.kind === "user" ? <UserAvatar name={user.name} color={user.color} size={16} /> : null}
+      <span style={{ color: authorColor(user), fontWeight: 500 }}>{user.name}</span>
+      <span>used</span>
+      <span style={{ color: "var(--dc-link)" }}>{command}</span>
+    </div>
+  );
+}
+
+export type ButtonStyle = "primary" | "secondary" | "success" | "danger";
+
+const BUTTON_COLORS: Record<ButtonStyle, string> = {
+  primary: "var(--dc-blurple)",
+  secondary: "#4e5058",
+  success: "#248046",
+  danger: "#da373c",
+};
+
+export type MessageButton = { label: string; style: ButtonStyle; pressed?: boolean };
+
+export function ButtonRow({ buttons }: { buttons: MessageButton[] }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+      {buttons.map((b) => (
+        <span
+          key={b.label}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            height: 32,
+            padding: "0 16px",
+            borderRadius: 8,
+            background: BUTTON_COLORS[b.style],
+            color: "#fff",
+            fontSize: "0.875rem",
+            fontWeight: 500,
+            filter: b.pressed ? "brightness(0.8)" : undefined,
+            transform: b.pressed ? "scale(0.96)" : undefined,
+            transition: "filter 120ms, transform 120ms",
+          }}
+        >
+          {b.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export type Reaction = { emoji: string; count: number };
+
+export function Reactions({ reactions }: { reactions: Reaction[] }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
+      {reactions.map((r) => (
+        <span
+          key={r.emoji}
+          className="rise"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            height: 24,
+            padding: "0 8px",
+            borderRadius: 8,
+            background: "var(--dc-embed)",
+            border: "1px solid var(--dc-divider)",
+            fontSize: "0.875rem",
+            color: "var(--dc-muted)",
+          }}
+        >
+          <span>{r.emoji}</span>
+          <span style={{ fontSize: "0.8125rem", fontWeight: 600 }}>{r.count}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function EphemeralNote() {
+  return (
+    <div style={{ marginTop: 4, fontSize: "0.75rem", color: "var(--dc-muted)" }}>
+      Only you can see this •{" "}
+      <span style={{ color: "var(--dc-link)" }}>Dismiss message</span>
+    </div>
+  );
+}
+
+export function SystemJoin({ name, timestamp = "Today at 11:42 AM" }: { name: string; timestamp?: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "8px 16px" }}>
+      <span style={{ width: 40, display: "grid", placeItems: "center", flex: "none" }}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+          <path d="M2 8h9M7.5 4 11.5 8l-4 4" stroke="var(--dc-green)" strokeWidth="2" fill="none" />
+        </svg>
+      </span>
+      <span style={{ fontSize: "0.9375rem", color: "var(--dc-muted)" }}>
+        <span style={{ color: "var(--dc-text-strong)", fontWeight: 500 }}>{name}</span> joined the party.{" "}
+        <span style={{ fontSize: "0.75rem", color: "var(--dc-faint)" }}>{timestamp}</span>
+      </span>
+    </div>
+  );
+}
+
+export function ChannelDivider({ channel }: { channel: string }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        margin: "8px 16px",
+        fontSize: "0.75rem",
+        fontWeight: 600,
+        color: "var(--dc-faint)",
+      }}
+    >
+      <span style={{ flex: 1, height: 1, background: "var(--dc-divider)" }} />
+      <span>#{channel}</span>
+      <span style={{ flex: 1, height: 1, background: "var(--dc-divider)" }} />
+    </div>
+  );
+}
+
+export function TypingIndicator({ name }: { name: string | null }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        height: 24,
+        padding: "0 16px",
+        fontSize: "0.8125rem",
+        color: "var(--dc-text)",
+        visibility: name ? "visible" : "hidden",
+      }}
+    >
+      <span style={{ display: "inline-flex", gap: 3 }}>
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="dc-typing-dot" style={{ animationDelay: `${i * 160}ms` }} />
+        ))}
+      </span>
+      <span>
+        <strong style={{ color: "var(--dc-text-strong)" }}>{name}</strong> is typing…
+      </span>
+    </div>
+  );
+}
+
+export function Removed({ children }: { children: ReactNode }) {
+  return <div className="dc-removed">{children}</div>;
+}
+
+export function MessageBody({ content, embed }: { content?: string | null; embed?: Embed | null }) {
+  return (
+    <>
+      {content && content.trim() ? <div>{renderMarkdown(content)}</div> : null}
+      {embed ? <EmbedView embed={embed} /> : null}
+    </>
+  );
+}
+
 export function DiscordPreview({
   botName = "benny",
   content,
@@ -245,48 +490,41 @@ export function DiscordPreview({
       className={`discord ${className ?? ""}`}
       style={{ borderRadius: 8, overflow: "hidden", border: "1px solid var(--dc-deep)" }}
     >
-      {channelName ? (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "10px 16px",
-            borderBottom: "1px solid var(--dc-deep)",
-            color: "var(--dc-text-strong)",
-            fontWeight: 600,
-            fontSize: "0.9375rem",
-            background: "var(--dc-chat)",
-          }}
-        >
-          <span style={{ color: "var(--dc-faint)", fontSize: "1.25rem", fontWeight: 400 }}>#</span>
-          {channelName}
-        </div>
-      ) : null}
+      {channelName ? <ChannelHeader name={channelName} /> : null}
 
-      <div style={{ display: "flex", gap: 16, padding: "16px" }}>
-        <BotAvatar />
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
-            <span style={{ fontSize: "1rem", fontWeight: 500, color: "var(--dc-text-strong)" }}>
-              {botName}
-            </span>
-            <AppBadge />
-            <span style={{ fontSize: "0.75rem", color: "var(--dc-faint)" }}>{timestamp}</span>
-          </div>
-
+      <div style={{ padding: "8px 0" }}>
+        <MessageRow author={{ kind: "bot", name: botName }} timestamp={timestamp}>
           {empty ? (
-            <div style={{ color: "var(--dc-faint)", fontStyle: "italic", fontSize: "0.9375rem" }}>
+            <div style={{ color: "var(--dc-faint)", fontStyle: "italic" }}>
               Nothing to preview yet. Type a message or add an embed.
             </div>
           ) : (
-            <div style={{ fontSize: "0.9375rem", color: "var(--dc-text)" }}>
-              {hasContent ? <div>{renderMarkdown(content!)}</div> : null}
-              {embed ? <EmbedView embed={embed} /> : null}
-            </div>
+            <MessageBody content={content} embed={embed} />
           )}
-        </div>
+        </MessageRow>
       </div>
+    </div>
+  );
+}
+
+export function ChannelHeader({ name, children }: { name: string; children?: ReactNode }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "10px 16px",
+        borderBottom: "1px solid var(--dc-deep)",
+        color: "var(--dc-text-strong)",
+        fontWeight: 600,
+        fontSize: "0.9375rem",
+        background: "var(--dc-chat)",
+      }}
+    >
+      <span style={{ color: "var(--dc-faint)", fontSize: "1.25rem", fontWeight: 400 }}>#</span>
+      {name}
+      {children ? <span style={{ marginLeft: "auto" }}>{children}</span> : null}
     </div>
   );
 }

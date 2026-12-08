@@ -268,6 +268,53 @@
   line-height: 1.375;
 }
 
+.discord .dc-typing-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dc-text-strong);
+  animation: dc-typing 1.2s ease-in-out infinite;
+}
+
+@keyframes dc-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.discord.dc-paused * {
+  animation-play-state: paused;
+}
+
+.discord .dc-removed {
+  overflow: hidden;
+  animation: dc-removed 0.9s ease forwards;
+}
+
+@keyframes dc-removed {
+  0%,
+  35% {
+    max-height: 240px;
+    opacity: 1;
+    background: color-mix(in srgb, #da373c 18%, transparent);
+  }
+  70% {
+    max-height: 240px;
+    opacity: 0;
+  }
+  100% {
+    max-height: 0;
+    opacity: 0;
+  }
+}
+
 .discord ::selection {
   background: color-mix(in srgb, var(--dc-blurple) 60%, transparent);
   color: #fff;
