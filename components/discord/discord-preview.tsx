@@ -21,21 +21,49 @@ export type Embed = {
   fields?: EmbedField[];
 };
 
-/** Parse an embed JSON string defensively. Returns null on anything unusable. */
+/** Parse stored embed JSON into exactly what the bot posts: only the keys and
+ *  types benny-rs `render_stored_embed` reads. Returns null on anything unusable. */
 export function parseEmbed(raw: string | null | undefined): Embed | null {
   if (!raw || !raw.trim()) return null;
+  let v: unknown;
   try {
-    const v = JSON.parse(raw);
-    if (v && typeof v === "object" && !Array.isArray(v)) {
-      // Some tools wrap the embed under an `embed` / `embeds[0]` key.
-      if (v.embeds && Array.isArray(v.embeds)) return v.embeds[0] ?? null;
-      if (v.embed && typeof v.embed === "object") return v.embed;
-      return v;
-    }
+    v = JSON.parse(raw);
   } catch {
     /* invalid JSON: the caller surfaces the error, the preview hides the embed */
+    return null;
   }
-  return null;
+  if (!isRecord(v)) return null;
+  const author = isRecord(v.author) ? v.author : {};
+  const authorName = str(author.name);
+  return {
+    title: str(v.title),
+    description: str(v.description),
+    url: str(v.url),
+    color: isColor(v.color) ? v.color : undefined,
+    author: authorName ? { name: authorName, icon_url: str(author.icon_url) } : undefined,
+    footer: isRecord(v.footer) ? { text: str(v.footer.text) } : undefined,
+    image: isRecord(v.image) ? { url: str(v.image.url) } : undefined,
+    thumbnail: isRecord(v.thumbnail) ? { url: str(v.thumbnail.url) } : undefined,
+    fields: Array.isArray(v.fields)
+      ? v.fields.filter(isRecord).map((f) => ({
+          name: str(f.name),
+          value: str(f.value),
+          inline: f.inline === true,
+        }))
+      : undefined,
+  };
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function isColor(v: unknown): v is number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0;
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === "string" ? v : undefined;
 }
 
 function embedColor(c: Embed["color"]): string {
