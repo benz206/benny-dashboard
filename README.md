@@ -79,6 +79,7 @@ cp .env.example .env.local
 | `BENNY_API_BASE_URL`            | server                 | Bot API base **including `/api/v1`**, e.g. `http://127.0.0.1:8080/api/v1` |
 | `BENNY_API_TOKEN`               | server (**secret**)    | The bot's `dashboard_api_token`. Never exposed to the browser.          |
 | `NEXT_PUBLIC_DISCORD_CLIENT_ID` | browser (public)       | Bot application id, used only to build "invite bot" links               |
+| `NEXT_PUBLIC_SITE_URL`          | server                 | Dashboard origin for Open Graph URLs. Defaults to the Vercel production URL, then localhost |
 
 ### 3. Run
 
