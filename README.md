@@ -32,7 +32,7 @@ browser  ──▶  dashboard server (this app)  ──▶  benny /api/v1  ─�
 
 Authorization is enforced in three places:
 
-1. `middleware.ts` gates `/dashboard/**` to authenticated sessions.
+1. `proxy.ts` gates `/dashboard/**` to authenticated sessions.
 2. `lib/guards.ts` re-checks the `MANAGE_GUILD` permission (bit `0x20`) for the
    target guild in every per-guild page and mutation. That check reads the
    guild list stored in the session, which `lib/auth.ts` re-fetches from
@@ -164,7 +164,7 @@ lib/
   guards.ts        session + MANAGE_GUILD re-checks
   permissions.ts   MANAGE_GUILD bit helper
   actions.ts       mutation wrapper (authz + error normalisation + revalidate)
-middleware.ts      gates /dashboard/**
+proxy.ts           gates /dashboard/**
 openapi/           vendored bot spec (mirrors the bot's docs/openapi.yaml)
 ```
 
