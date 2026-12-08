@@ -1,26 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
-const sans = Geist({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const mono = Geist_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
+const title = "benny: moderation and community tools for Discord";
+const description =
+  "A Discord bot for moderation, automod, toxicity filtering, welcomes, levels, giveaways and music, configured from a web dashboard.";
 
 export const metadata: Metadata = {
   title: {
-    default: "benny dashboard",
+    default: title,
     template: "%s · benny",
   },
-  description:
-    "Configure prefixes, moderation, Sentinel, tags and more for the benny Discord bot, across every server you manage.",
+  description,
+  applicationName: "benny",
+  openGraph: {
+    type: "website",
+    siteName: "benny",
+    title,
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export const viewport: Viewport = {
@@ -31,7 +34,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

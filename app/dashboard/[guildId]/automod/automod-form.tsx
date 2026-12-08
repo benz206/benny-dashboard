@@ -169,7 +169,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
           </Field>
         </div>
 
-        <Field label="Punishment" hint="What happens when a filter trips.">
+        <Field group label="Punishment" hint="What happens when a filter trips.">
           <Choices value={punishment} onChange={setPunishment} options={PUNISHMENTS} />
         </Field>
 
@@ -226,7 +226,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
           <Input type="number" min={0} value={minAge} onChange={(e) => setMinAge(e.target.value)} />
         </Field>
 
-        <Field label="Raid action" hint="What happens to members caught in a detected raid.">
+        <Field group label="Raid action" hint="What happens to members caught in a detected raid.">
           <Choices value={raidAction} onChange={setRaidAction} options={RAID_ACTIONS} />
         </Field>
       </Panel>

@@ -13,6 +13,11 @@ info:
     holds the bearer token and forwards the acting Discord user's id as
     `X-Actor-Id`.
 
+    **Authorization.** Every `/guilds/{gid}` route checks that `X-Actor-Id`
+    can manage the guild (owner, Administrator, or Manage Server), resolved
+    from Discord on the bot side and memoized for 60 seconds. The dashboard's
+    own session check is not trusted on its own.
+
     **Mounting.** The `/api/v1` tree exists only when `dashboard_api_token` is
     set in `config.json`. With no token configured the bot still serves the
     public endpoints below, but every `/api/v1/*` path returns `404`.
@@ -163,6 +168,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: prefixes --------------------------------------------------
   /api/v1/guilds/{gid}/directory:
@@ -181,7 +187,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Directory" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/prefixes:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -195,7 +203,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PrefixesBody" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Replace the full prefix set
@@ -217,7 +227,9 @@ paths:
               schema: { $ref: "#/components/schemas/PrefixesBody" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: welcome ---------------------------------------------------
   /api/v1/guilds/{gid}/welcome:
@@ -232,7 +244,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MessageConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Replace welcome config
@@ -252,7 +266,9 @@ paths:
               schema: { $ref: "#/components/schemas/MessageConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: goodbye ---------------------------------------------------
   /api/v1/guilds/{gid}/goodbye:
@@ -267,7 +283,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MessageConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Replace goodbye config
@@ -285,7 +303,9 @@ paths:
               schema: { $ref: "#/components/schemas/MessageConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: logging ---------------------------------------------------
   /api/v1/guilds/{gid}/logging:
@@ -300,7 +320,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LoggingConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Replace logging config
@@ -322,7 +344,9 @@ paths:
               schema: { $ref: "#/components/schemas/LoggingConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: sentinel --------------------------------------------------
   /api/v1/guilds/{gid}/sentinel:
@@ -337,7 +361,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SentinelConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Replace sentinel config
@@ -358,7 +384,9 @@ paths:
               schema: { $ref: "#/components/schemas/SentinelConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: roles -----------------------------------------------------
   /api/v1/guilds/{gid}/roles:
@@ -373,7 +401,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RolesConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Replace autoroles and set sticky toggle
@@ -394,7 +424,9 @@ paths:
               schema: { $ref: "#/components/schemas/RolesConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- config: moderation ------------------------------------------------
   /api/v1/guilds/{gid}/moderation:
@@ -409,7 +441,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ModerationConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Set the mute role
@@ -427,7 +461,9 @@ paths:
               schema: { $ref: "#/components/schemas/ModerationConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/moderation/warnings:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -441,7 +477,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/WarnPolicy" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [config]
       summary: Set the warn escalation policy
@@ -463,7 +501,9 @@ paths:
               schema: { $ref: "#/components/schemas/WarnPolicy" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- tags --------------------------------------------------------------
   /api/v1/guilds/{gid}/tags:
@@ -478,7 +518,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/TagList" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     post:
       tags: [tags]
       summary: Create a tag
@@ -500,8 +542,10 @@ paths:
               schema: { $ref: "#/components/schemas/TagResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/tags/{name}:
     parameters:
@@ -521,7 +565,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/TagResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     patch:
       tags: [tags]
       summary: Update a tag's content
@@ -539,7 +585,9 @@ paths:
               schema: { $ref: "#/components/schemas/TagResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     delete:
       tags: [tags]
       summary: Delete a tag
@@ -547,7 +595,9 @@ paths:
       responses:
         "204": { description: Deleted. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- moderation --------------------------------------------------------
   /api/v1/guilds/{gid}/cases:
@@ -571,7 +621,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CasesResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/cases/{number}:
     parameters:
@@ -594,7 +646,9 @@ paths:
               schema: { $ref: "#/components/schemas/Case" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     delete:
       tags: [moderation]
       summary: Delete a case
@@ -605,7 +659,9 @@ paths:
       responses:
         "204": { description: Deleted. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/mutes:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -620,7 +676,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MutesResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/mutes/{number}/lift:
     parameters:
@@ -636,8 +694,10 @@ paths:
       responses:
         "202": { description: Scheduled to lift on the next sweep. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- features: leveling ------------------------------------------------
   /api/v1/guilds/{gid}/levels:
@@ -652,7 +712,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LevelsConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [features]
       summary: Replace the leveling config
@@ -674,7 +736,9 @@ paths:
               schema: { $ref: "#/components/schemas/LevelsConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/levels/rewards:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -688,7 +752,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RewardsBody" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [features]
       summary: Replace the full reward set
@@ -708,7 +774,9 @@ paths:
               schema: { $ref: "#/components/schemas/RewardsBody" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/levels/leaderboard:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -722,7 +790,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Leaderboard" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- features: starboard -----------------------------------------------
   /api/v1/guilds/{gid}/levels/users:
@@ -734,7 +804,9 @@ paths:
       responses:
         "204": { description: Reset. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/levels/users/{uid}:
     parameters:
@@ -761,14 +833,18 @@ paths:
               schema: { $ref: "#/components/schemas/MemberXp" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     delete:
       tags: [features]
       summary: Reset a member's XP
       responses:
         "204": { description: Reset. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/starboard:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -782,7 +858,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StarboardConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [features]
       summary: Replace the starboard config
@@ -804,7 +882,9 @@ paths:
               schema: { $ref: "#/components/schemas/StarboardConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- features: automod -------------------------------------------------
   /api/v1/guilds/{gid}/starboard/posts:
@@ -828,7 +908,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StarboardPosts" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/automod:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -842,7 +924,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AutomodConfig" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
     put:
       tags: [features]
       summary: Replace the automod and anti-raid config
@@ -863,7 +947,9 @@ paths:
               schema: { $ref: "#/components/schemas/AutomodConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- features: giveaways ----------------------------------------------
   /api/v1/guilds/{gid}/giveaways:
@@ -878,7 +964,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/GiveawaysResponse" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/giveaways/{id}/end:
     parameters:
@@ -897,8 +985,10 @@ paths:
       responses:
         "202": { description: Scheduled to end on the next sweep. }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   # ---- music -------------------------------------------------------------
   /api/v1/guilds/{gid}/music:
@@ -918,7 +1008,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MusicState" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/music/pause:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -941,8 +1033,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MusicState" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/music/skip:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -956,8 +1050,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MusicState" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/music/stop:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -971,8 +1067,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MusicState" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
   /api/v1/guilds/{gid}/music/volume:
     parameters: [{ $ref: "#/components/parameters/Gid" }]
@@ -996,8 +1094,10 @@ paths:
               schema: { $ref: "#/components/schemas/MusicState" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
 components:
   securitySchemes:
@@ -1039,7 +1139,10 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     Forbidden:
-      description: Actor is blacklisted.
+      description: |
+        Actor is blacklisted, or (on `/guilds/{gid}` routes) is not a member of
+        the guild or is neither its owner nor holds Administrator or Manage
+        Server.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -1055,6 +1158,13 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
     TooManyRequests:
       description: Per-actor rate limit exceeded.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ServiceUnavailable:
+      description: |
+        The actor's guild permissions could not be checked: the bot's Discord
+        cache isn't ready yet, or the Discord API failed. Retry later.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }

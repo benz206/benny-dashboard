@@ -1,7 +1,7 @@
 "use server";
 
-import { api, BennyApiError } from "@/lib/api";
-import { runGuildMutation } from "@/lib/actions";
+import { api } from "@/lib/api";
+import { actionErrorMessage, runGuildMutation } from "@/lib/actions";
 import { requireManageableGuild } from "@/lib/guards";
 import type { ActionResult } from "@/lib/action-result";
 import type { MusicState } from "@/lib/api-schema-types";
@@ -16,10 +16,7 @@ export async function fetchMusic(guildId: string): Promise<ActionResult<MusicSta
   try {
     return { ok: true, data: await api.music(guildId) };
   } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof BennyApiError ? error.message : "Could not reach benny.",
-    };
+    return { ok: false, error: actionErrorMessage(error, "Could not reach benny.") };
   }
 }
 

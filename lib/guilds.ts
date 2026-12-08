@@ -17,21 +17,29 @@ export function guildMonogram(name: string): string {
 
 /**
  * Permissions the bot requests when invited (Manage Roles/Webhooks/Nicknames,
- * Kick/Ban, Moderate Members, message + reaction perms). Computed with BigInt
- * to keep the bitfield honest.
+ * Kick/Ban, Moderate Members, message + reaction perms, voice for music).
+ * Must equal the bot's own `invite` command. Computed with BigInt to keep the
+ * bitfield honest.
  */
 const BOT_INVITE_PERMISSIONS = [
   0x2n, // KICK_MEMBERS
   0x4n, // BAN_MEMBERS
+  0x10n, // MANAGE_CHANNELS
   0x40n, // ADD_REACTIONS
   0x400n, // VIEW_CHANNEL
   0x800n, // SEND_MESSAGES
   0x2000n, // MANAGE_MESSAGES
   0x4000n, // EMBED_LINKS
+  0x8000n, // ATTACH_FILES
   0x10000n, // READ_MESSAGE_HISTORY
+  0x40000n, // USE_EXTERNAL_EMOJIS
+  0x100000n, // CONNECT
+  0x200000n, // SPEAK
+  0x1000000n, // MOVE_MEMBERS
   0x8000000n, // MANAGE_NICKNAMES
   0x10000000n, // MANAGE_ROLES
   0x20000000n, // MANAGE_WEBHOOKS
+  0x4000000000n, // SEND_MESSAGES_IN_THREADS
   0x10000000000n, // MODERATE_MEMBERS
 ].reduce((acc, bit) => acc | bit, 0n);
 

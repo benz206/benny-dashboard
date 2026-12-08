@@ -7,6 +7,9 @@ import type { ActionResult } from "@/lib/action-result";
 
 export type { ActionResult };
 
+export const NO_LONGER_MANAGE_MESSAGE =
+  "You can't manage this server right now. You may have lost the Manage Server permission.";
+
 /**
  * Wrap a per-guild mutation: re-check MANAGE_GUILD (server-side authorization),
  * run the bot API call, normalise errors into a serialisable result, and
@@ -25,8 +28,14 @@ export async function runGuildMutation<T>(
     revalidatePath(`/dashboard/${guildId}`, "layout");
     return { ok: true, data };
   } catch (error) {
-    const message =
-      error instanceof BennyApiError ? error.message : "Something went wrong. Please try again.";
-    return { ok: false, error: message };
+    return { ok: false, error: actionErrorMessage(error, "Something went wrong. Please try again.") };
   }
+}
+
+/** User-facing message for a failed guild action. The bot answers 403 when the
+ *  actor lost Manage Server or the guild, and also when they are blacklisted. */
+export function actionErrorMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof BennyApiError)) return fallback;
+  if (error.status === 403) return NO_LONGER_MANAGE_MESSAGE;
+  return error.message;
 }
