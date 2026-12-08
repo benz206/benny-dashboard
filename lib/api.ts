@@ -185,6 +185,11 @@ export const api = {
   getLogging: (gid: string) => request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`),
   putLogging: (gid: string, body: Schemas["LoggingUpdate"]) =>
     request<Schemas["LoggingConfig"]>(`${g(gid)}/logging`, { method: "PUT", body }),
+  setLoggingChannel: (gid: string, channelId: string) =>
+    request<Schemas["LoggingConfig"]>(`${g(gid)}/logging/channel`, {
+      method: "POST",
+      body: { channel_id: channelId },
+    }),
 
   getSentinel: (gid: string) => request<Schemas["SentinelConfig"]>(`${g(gid)}/sentinel`),
   putSentinel: (gid: string, body: Schemas["SentinelConfig"]) =>

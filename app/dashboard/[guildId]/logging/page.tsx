@@ -30,7 +30,7 @@ export default async function LoggingPage({
       <SectionHeading
         eyebrow="Messages"
         title="Event logging"
-        description="Forward moderation and server events to a Discord webhook for record-keeping."
+        description="Forward moderation and server events to a channel for record-keeping."
       />
       <LoggingForm guildId={guildId} initial={result.data} powered={premium.data.active} />
     </div>
