@@ -264,6 +264,10 @@ export const api = {
   giveaways: (gid: string) => request<Schemas["GiveawaysResponse"]>(`${g(gid)}/giveaways`),
   endGiveaway: (gid: string, id: number) =>
     request<void>(`${g(gid)}/giveaways/${id}/end`, { method: "POST" }),
+  startGiveaway: (gid: string, body: Schemas["NewGiveaway"]) =>
+    request<Schemas["Giveaway"]>(`${g(gid)}/giveaways`, { method: "POST", body }),
+  rerollGiveaway: (gid: string, id: number) =>
+    request<Schemas["RerollResponse"]>(`${g(gid)}/giveaways/${id}/reroll`, { method: "POST" }),
 
   // music: live Lavalink state plus transport controls
   music: (gid: string) => request<Schemas["MusicState"]>(`${g(gid)}/music`),

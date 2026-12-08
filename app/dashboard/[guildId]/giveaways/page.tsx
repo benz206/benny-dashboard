@@ -11,6 +11,8 @@ import type { Giveaway } from "@/lib/api-schema-types";
 import { ArrowUpRight } from "lucide-react";
 import { ChannelName } from "@/components/dashboard/directory";
 import { EndGiveawayButton } from "./end-button";
+import { RerollButton } from "./reroll-button";
+import { StartGiveawayForm } from "./start-form";
 
 export const metadata: Metadata = { title: "Giveaways" };
 
@@ -35,13 +37,15 @@ export default async function GiveawaysPage({
       <SectionHeading
         eyebrow="Engagement"
         title="Giveaways"
-        description="Every giveaway in this server with its live entry count. Start them with /giveaway, and end a running one early from here."
+        description="Every giveaway in this server with its live entry count. Start one here or with /giveaway, end a running one early, or reroll a finished one."
       />
+
+      <StartGiveawayForm guildId={guildId} />
 
       {giveaways.length === 0 ? (
         <EmptyState
           title="No giveaways yet"
-          description="Run /giveaway start in the server and it shows up here."
+          description="Start one above, or run /giveaway start in the server."
         />
       ) : (
         <>
@@ -119,7 +123,11 @@ function GiveawayRow({ guildId, g }: { guildId: string; g: Giveaway }) {
         {relativeTime(g.ends_at)}
       </Td>
       <Td className="text-right">
-        {g.ended ? null : <EndGiveawayButton guildId={guildId} id={g.id} />}
+        {g.ended ? (
+          <RerollButton guildId={guildId} id={g.id} />
+        ) : (
+          <EndGiveawayButton guildId={guildId} id={g.id} />
+        )}
       </Td>
     </Tr>
   );
