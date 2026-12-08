@@ -378,9 +378,9 @@ export interface paths {
         /**
          * Replace the full prefix set
          * @description Replaces all custom prefixes. Each prefix is trimmed, must be non-empty,
-         *     at most 25 characters, and may not contain `:|:`. At most 15 prefixes.
-         *     An empty list clears custom prefixes (the guild falls back to the
-         *     global default). Updates `prefix_cache`.
+         *     at most 25 characters, and may not contain `:|:`. At most 15 prefixes
+         *     (30 when powered). An empty list clears custom prefixes (the guild
+         *     falls back to the global default). Updates `prefix_cache`.
          */
         put: {
             parameters: {
@@ -409,6 +409,7 @@ export interface paths {
                 };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
+                402: components["responses"]["PaymentRequired"];
                 403: components["responses"]["Forbidden"];
                 404: components["responses"]["NotFound"];
                 503: components["responses"]["ServiceUnavailable"];
@@ -628,6 +629,12 @@ export interface paths {
          *     `webhook_url` must be a Discord webhook
          *     (`https://discord.com/api/webhooks/...`); logging cannot be enabled
          *     with an empty `webhook_url`.
+         *
+         *     `disabled_events` and `ignored_channel_ids` are premium filters; omit
+         *     either to keep what is stored. Adding a filter on a guild that isn't
+         *     powered returns `402`; removing filters is always allowed. A lapsed
+         *     guild keeps its filters, but they are not applied until it is powered
+         *     again.
          */
         put: {
             parameters: {
@@ -641,7 +648,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["LoggingConfig"];
+                    "application/json": components["schemas"]["LoggingUpdate"];
                 };
             };
             responses: {
@@ -656,6 +663,7 @@ export interface paths {
                 };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
+                402: components["responses"]["PaymentRequired"];
                 403: components["responses"]["Forbidden"];
                 404: components["responses"]["NotFound"];
                 503: components["responses"]["ServiceUnavailable"];
@@ -791,7 +799,7 @@ export interface paths {
         };
         /**
          * Replace autoroles and set sticky toggle
-         * @description Replaces the autorole set (at most 25 roles) and sets the sticky-roles
+         * @description Replaces the autorole set (at most 25 roles, 50 when powered) and sets the sticky-roles
          *     toggle. Both are read from the DB by the bot on each join, so there is
          *     no in-memory cache to update.
          */
@@ -822,6 +830,7 @@ export interface paths {
                 };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
+                402: components["responses"]["PaymentRequired"];
                 403: components["responses"]["Forbidden"];
                 404: components["responses"]["NotFound"];
                 503: components["responses"]["ServiceUnavailable"];
@@ -1042,8 +1051,9 @@ export interface paths {
          * Create a tag
          * @description Name is lower-cased, at most 32 characters, letters/numbers/`_`/`-`
          *     only, and may not be a reserved name (`tag`, `tagtest`, `tt`,
-         *     `playground`, `testtag`). Content is at most 2000 characters. The tag
-         *     owner is set to `X-Actor-Id`. Updates `tag_cache`.
+         *     `playground`, `testtag`). Content is at most 2000 characters. A guild
+         *     holds at most 150 tags (1500 when powered). The tag owner is set to
+         *     `X-Actor-Id`. Updates `tag_cache`.
          */
         post: {
             parameters: {
@@ -1072,6 +1082,7 @@ export interface paths {
                 };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
+                402: components["responses"]["PaymentRequired"];
                 403: components["responses"]["Forbidden"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
@@ -1570,8 +1581,9 @@ export interface paths {
         };
         /**
          * Replace the full reward set
-         * @description Replaces every reward for the guild (at most 50, one role per level),
-         *     then reloads the cog's rewards cache.
+         * @description Replaces every reward for the guild (at most 50, or 150 when powered;
+         *     one role per level, levels 1 to 1000), then reloads the cog's rewards
+         *     cache.
          */
         put: {
             parameters: {
@@ -1600,6 +1612,7 @@ export interface paths {
                 };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
+                402: components["responses"]["PaymentRequired"];
                 403: components["responses"]["Forbidden"];
                 404: components["responses"]["NotFound"];
                 503: components["responses"]["ServiceUnavailable"];
@@ -2361,6 +2374,222 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The actor's tier, server tokens and powered guilds
+         * @description Applies (and persists) the lazy monthly token refill before answering.
+         *     `boosted_guilds` lists guilds the actor has spent tokens on that are
+         *     still premium (including grace).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The actor's premium account. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                429: components["responses"]["TooManyRequests"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        /** The guild's premium status and limits */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Premium status. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuildPremium"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guilds/{gid}/premium/boost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                gid: components["parameters"]["Gid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Spend one of the actor's server tokens on the guild
+         * @description Powers the guild for 30 more days, stacked onto any time it has left
+         *     (a lapsed guild starts from now). `409` when the actor has no tokens.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Guild id (snowflake as a string). 404 if the bot isn't in it. */
+                    gid: components["parameters"]["Gid"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The guild's premium status after the boost. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuildPremium"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/users/{uid}": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The bot's `billing_api_token`, compared in constant time. */
+                "X-Billing-Token": string;
+            };
+            path: {
+                /** @description Discord user id (snowflake as a string). Must equal `X-Actor-Id`. */
+                uid: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sync a user's billing tier
+         * @description Called by the dashboard's Stripe webhook. Mounted only when the bot
+         *     has `billing_api_token` configured (otherwise `404`). Requires
+         *     `X-Billing-Token` (`401` if missing or wrong) on top of the bearer
+         *     token, and `X-Actor-Id` equal to `uid` (`403` otherwise).
+         *
+         *     Billing state is stored apart from tiers granted by redeemed keys, so
+         *     neither overwrites the other; the user's effective tier is the higher
+         *     of the two (a billing tier counts only before its `expires_at`). This
+         *     sets the billing tier and expiry to exactly the values given; an
+         *     omitted or null `stripe_customer_id` keeps the stored one. An update
+         *     whose `as_of` is older than the last applied one is ignored (still
+         *     `200`, returning the current state), so out-of-order webhook
+         *     deliveries can't roll the tier back, and replays are idempotent.
+         *
+         *     Server tokens are not changed here: the lazy refill picks up the new
+         *     tier on the next `/me` or boost, and a user's first paid tier fills
+         *     their balance to the cap at that point.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The bot's `billing_api_token`, compared in constant time. */
+                    "X-Billing-Token": string;
+                };
+                path: {
+                    /** @description Discord user id (snowflake as a string). Must equal `X-Actor-Id`. */
+                    uid: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BillingUpdate"];
+                };
+            };
+            responses: {
+                /** @description The user's premium account after the update. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2389,6 +2618,7 @@ export interface components {
             starboard: components["schemas"]["StarboardConfig"];
             automod: components["schemas"]["AutomodConfig"];
             music: components["schemas"]["MusicState"];
+            premium: components["schemas"]["GuildPremium"];
         };
         DirectoryChannel: {
             id: string;
@@ -2413,6 +2643,7 @@ export interface components {
             roles: components["schemas"]["DirectoryRole"][];
         };
         PrefixesBody: {
+            /** @description At most 15, or 30 when the guild is powered. */
             prefixes: string[];
         };
         /** @description Welcome/goodbye message config (the two are structurally identical). */
@@ -2425,10 +2656,28 @@ export interface components {
             embed_json?: string | null;
             enabled: boolean;
         };
+        /** @enum {string} */
+        LogEvent: "message_edit" | "message_delete" | "member_join" | "member_leave" | "member_ban" | "member_unban" | "channel_create" | "channel_delete" | "role_create" | "role_delete";
         LoggingConfig: {
             /** @description Discord webhook URL (empty string when unset). */
             webhook_url: string;
             enabled: boolean;
+            /** @description Event types not logged (premium; applied only while powered). */
+            disabled_events: components["schemas"]["LogEvent"][];
+            /** @description Channels whose message events are not logged (premium; applied only while powered). */
+            ignored_channel_ids: string[];
+        };
+        LoggingUpdate: {
+            webhook_url: string;
+            enabled: boolean;
+            /** @description Replaces the disabled set. Omit to keep it. */
+            disabled_events?: components["schemas"]["LogEvent"][];
+            /**
+             * @description Replaces the ignored channels. Omit to keep them. Newly added ids
+             *     must be channels in the guild (threads are covered by their
+             *     parent channel).
+             */
+            ignored_channel_ids?: string[];
         };
         /** @description Per-category toxicity thresholds, each in [0.0, 1.0]. */
         Thresholds: {
@@ -2452,6 +2701,7 @@ export interface components {
             decancer: components["schemas"]["DecancerConfig"];
         };
         RolesConfig: {
+            /** @description At most 25, or 50 when the guild is powered. */
             autoroles: string[];
             sticky_enabled: boolean;
         };
@@ -2531,6 +2781,7 @@ export interface components {
             role_id: string;
         };
         RewardsBody: {
+            /** @description At most 50, or 150 when the guild is powered. */
             rewards: components["schemas"]["Reward"][];
         };
         LeaderboardEntry: {
@@ -2649,6 +2900,67 @@ export interface components {
             /** @description Full up-next length, which may exceed `queue`. */
             queue_length: number;
         };
+        /**
+         * @description Server tokens per month - none 0, basic 1, pro 3, max 5.
+         * @enum {string}
+         */
+        Tier: "none" | "basic" | "pro" | "max";
+        Limits: {
+            prefixes: number;
+            autoroles: number;
+            level_rewards: number;
+            tags: number;
+            music_queue: number;
+        };
+        GuildPremium: {
+            /** @description Premium applies now (before `premium_until`, or within the grace period). */
+            active: boolean;
+            /** @description Past `premium_until` but still within the grace period. */
+            in_grace: boolean;
+            /** @description Unix seconds; null if the guild was never powered. May be in the past. */
+            premium_until: number | null;
+            /** @description Unix seconds when premium actually stops (`premium_until` + 1 day). */
+            grace_ends_at: number | null;
+            limits: components["schemas"]["Limits"];
+            free_limits: components["schemas"]["Limits"];
+            premium_limits: components["schemas"]["Limits"];
+        };
+        BoostedGuild: {
+            guild_id: string;
+            /** @description Unix seconds. */
+            premium_until: number;
+        };
+        Me: {
+            /** @description Effective tier, the higher of the key-redeemed and billing tiers. */
+            tier: components["schemas"]["Tier"];
+            /** @description Unix seconds when the effective tier ends; null for no tier or a permanent one. */
+            tier_expires_at: number | null;
+            /** @description Unspent server tokens. */
+            tokens: number;
+            /** @description Monthly grant and refill cap for the tier. */
+            token_cap: number;
+            /** @description Unix seconds of the next refill; null without a tier. */
+            next_refill_at: number | null;
+            stripe_customer_id: string | null;
+            boosted_guilds: components["schemas"]["BoostedGuild"][];
+        };
+        BillingUpdate: {
+            tier: components["schemas"]["Tier"];
+            /**
+             * @description Unix seconds when the billing tier ends (e.g. the subscription's
+             *     current period end). Required for a paid tier; must be positive and
+             *     at most 10 years ahead.
+             */
+            expires_at: number | null;
+            /** @description Omit or null to keep the stored customer id. */
+            stripe_customer_id?: string | null;
+            /**
+             * @description Unix seconds when billing produced this state, e.g. the Stripe
+             *     event's `created`. Updates older than the last applied one are
+             *     ignored. Must not be more than an hour in the future.
+             */
+            as_of: number;
+        };
     };
     responses: {
         /** @description Malformed input. */
@@ -2684,6 +2996,18 @@ export interface components {
         };
         /** @description Resource not found, or the bot isn't in the guild. */
         NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /**
+         * @description Needs a powered guild: a premium-only setting (logging filters), or a
+         *     free cap that powering the guild would raise. The message says which.
+         */
+        PaymentRequired: {
             headers: {
                 [name: string]: unknown;
             };

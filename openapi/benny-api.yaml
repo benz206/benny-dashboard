@@ -28,10 +28,17 @@ info:
     **Source of truth.** This file is mirrored byte-for-byte as
     `docs/openapi.yaml` in the benny-rs repo. Change both copies together.
 
-    **Out of scope for v1 (planned).** Per-user resources — reminders
-    (`reminders_reminders`) and user settings (`settings_users`: timezone,
-    patron level, blacklist) — are not exposed yet. They are planned for a
-    future revision and intentionally omitted here.
+    **Premium.** A guild is *powered* when a member spends one of their
+    server tokens on it (30 days per token, plus a 1-day grace period).
+    Powered guilds get higher caps (see `Limits`) and logging filters. Every
+    cap only blocks growth: a guild already over a cap (e.g. after its premium
+    lapsed) keeps its data and may still shrink or replace it. A request that
+    a powered guild could make but a free one can't returns `402` (see
+    `PaymentRequired`); exceeding even the powered cap returns `400`.
+
+    **Out of scope for v1 (planned).** Reminders (`reminders_reminders`) and
+    the rest of user settings (timezone, blacklist) are not exposed yet. The
+    premium slice of `settings_users` is, via `/me` and `/billing/users/{uid}`.
 servers:
   - url: http://127.0.0.1:8080
     description: Local bot process (bind address is fixed)
@@ -55,6 +62,8 @@ tags:
     description: Feature-module config (leveling, starboard, automod) and the views and actions around them.
   - name: music
     description: Live Lavalink playback state and transport controls.
+  - name: premium
+    description: Server tokens, powered guilds, and the billing sync.
 
 paths:
   # ---- public (unauthenticated) ------------------------------------------
@@ -211,9 +220,9 @@ paths:
       summary: Replace the full prefix set
       description: |
         Replaces all custom prefixes. Each prefix is trimmed, must be non-empty,
-        at most 25 characters, and may not contain `:|:`. At most 15 prefixes.
-        An empty list clears custom prefixes (the guild falls back to the
-        global default). Updates `prefix_cache`.
+        at most 25 characters, and may not contain `:|:`. At most 15 prefixes
+        (30 when powered). An empty list clears custom prefixes (the guild
+        falls back to the global default). Updates `prefix_cache`.
       requestBody:
         required: true
         content:
@@ -226,6 +235,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PrefixesBody" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -331,11 +341,17 @@ paths:
         `webhook_url` must be a Discord webhook
         (`https://discord.com/api/webhooks/...`); logging cannot be enabled
         with an empty `webhook_url`.
+
+        `disabled_events` and `ignored_channel_ids` are premium filters; omit
+        either to keep what is stored. Adding a filter on a guild that isn't
+        powered returns `402`; removing filters is always allowed. A lapsed
+        guild keeps its filters, but they are not applied until it is powered
+        again.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/LoggingConfig" }
+            schema: { $ref: "#/components/schemas/LoggingUpdate" }
       responses:
         "200":
           description: Stored logging config.
@@ -343,6 +359,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LoggingConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -408,7 +425,7 @@ paths:
       tags: [config]
       summary: Replace autoroles and set sticky toggle
       description: |
-        Replaces the autorole set (at most 25 roles) and sets the sticky-roles
+        Replaces the autorole set (at most 25 roles, 50 when powered) and sets the sticky-roles
         toggle. Both are read from the DB by the bot on each join, so there is
         no in-memory cache to update.
       requestBody:
@@ -423,6 +440,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RolesConfig" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -527,8 +545,9 @@ paths:
       description: |
         Name is lower-cased, at most 32 characters, letters/numbers/`_`/`-`
         only, and may not be a reserved name (`tag`, `tagtest`, `tt`,
-        `playground`, `testtag`). Content is at most 2000 characters. The tag
-        owner is set to `X-Actor-Id`. Updates `tag_cache`.
+        `playground`, `testtag`). Content is at most 2000 characters. A guild
+        holds at most 150 tags (1500 when powered). The tag owner is set to
+        `X-Actor-Id`. Updates `tag_cache`.
       requestBody:
         required: true
         content:
@@ -541,6 +560,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/TagResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -759,8 +779,9 @@ paths:
       tags: [features]
       summary: Replace the full reward set
       description: |
-        Replaces every reward for the guild (at most 50, one role per level),
-        then reloads the cog's rewards cache.
+        Replaces every reward for the guild (at most 50, or 150 when powered;
+        one role per level, levels 1 to 1000), then reloads the cog's rewards
+        cache.
       requestBody:
         required: true
         content:
@@ -773,6 +794,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RewardsBody" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1099,6 +1121,110 @@ paths:
         "409": { $ref: "#/components/responses/Conflict" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
+  # ---- premium -----------------------------------------------------------
+  /api/v1/me:
+    get:
+      tags: [premium]
+      summary: The actor's tier, server tokens and powered guilds
+      description: |
+        Applies (and persists) the lazy monthly token refill before answering.
+        `boosted_guilds` lists guilds the actor has spent tokens on that are
+        still premium (including grace).
+      responses:
+        "200":
+          description: The actor's premium account.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /api/v1/guilds/{gid}/premium:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    get:
+      tags: [premium]
+      summary: The guild's premium status and limits
+      responses:
+        "200":
+          description: Premium status.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuildPremium" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/v1/guilds/{gid}/premium/boost:
+    parameters: [{ $ref: "#/components/parameters/Gid" }]
+    post:
+      tags: [premium]
+      summary: Spend one of the actor's server tokens on the guild
+      description: |
+        Powers the guild for 30 more days, stacked onto any time it has left
+        (a lapsed guild starts from now). `409` when the actor has no tokens.
+      responses:
+        "200":
+          description: The guild's premium status after the boost.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuildPremium" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/v1/billing/users/{uid}:
+    parameters:
+      - name: uid
+        in: path
+        required: true
+        schema: { type: string }
+        description: Discord user id (snowflake as a string). Must equal `X-Actor-Id`.
+      - name: X-Billing-Token
+        in: header
+        required: true
+        schema: { type: string }
+        description: The bot's `billing_api_token`, compared in constant time.
+    put:
+      tags: [premium]
+      summary: Sync a user's billing tier
+      description: |
+        Called by the dashboard's Stripe webhook. Mounted only when the bot
+        has `billing_api_token` configured (otherwise `404`). Requires
+        `X-Billing-Token` (`401` if missing or wrong) on top of the bearer
+        token, and `X-Actor-Id` equal to `uid` (`403` otherwise).
+
+        Billing state is stored apart from tiers granted by redeemed keys, so
+        neither overwrites the other; the user's effective tier is the higher
+        of the two (a billing tier counts only before its `expires_at`). This
+        sets the billing tier and expiry to exactly the values given; an
+        omitted or null `stripe_customer_id` keeps the stored one. An update
+        whose `as_of` is older than the last applied one is ignored (still
+        `200`, returning the current state), so out-of-order webhook
+        deliveries can't roll the tier back, and replays are idempotent.
+
+        Server tokens are not changed here: the lazy refill picks up the new
+        tier on the next `/me` or boost, and a user's first paid tier fills
+        their balance to the cap at that point.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BillingUpdate" }
+      responses:
+        "200":
+          description: The user's premium account after the update.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1148,6 +1274,13 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
     NotFound:
       description: Resource not found, or the bot isn't in the guild.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    PaymentRequired:
+      description: |
+        Needs a powered guild: a premium-only setting (logging filters), or a
+        free cap that powering the guild would raise. The message says which.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -1207,6 +1340,7 @@ components:
         starboard: { $ref: "#/components/schemas/StarboardConfig" }
         automod: { $ref: "#/components/schemas/AutomodConfig" }
         music: { $ref: "#/components/schemas/MusicState" }
+        premium: { $ref: "#/components/schemas/GuildPremium" }
       required:
         [
           guild_id,
@@ -1221,6 +1355,7 @@ components:
           starboard,
           automod,
           music,
+          premium,
         ]
 
     DirectoryChannel:
@@ -1260,7 +1395,8 @@ components:
         prefixes:
           type: array
           items: { type: string }
-          maxItems: 15
+          maxItems: 30
+          description: At most 15, or 30 when the guild is powered.
       required: [prefixes]
 
     MessageConfig:
@@ -1277,6 +1413,22 @@ components:
         enabled: { type: boolean }
       required: [message, enabled]
 
+    LogEvent:
+      type: string
+      enum:
+        [
+          message_edit,
+          message_delete,
+          member_join,
+          member_leave,
+          member_ban,
+          member_unban,
+          channel_create,
+          channel_delete,
+          role_create,
+          role_delete,
+        ]
+
     LoggingConfig:
       type: object
       properties:
@@ -1284,6 +1436,33 @@ components:
           type: string
           description: Discord webhook URL (empty string when unset).
         enabled: { type: boolean }
+        disabled_events:
+          type: array
+          items: { $ref: "#/components/schemas/LogEvent" }
+          description: Event types not logged (premium; applied only while powered).
+        ignored_channel_ids:
+          type: array
+          items: { type: string }
+          description: Channels whose message events are not logged (premium; applied only while powered).
+      required: [webhook_url, enabled, disabled_events, ignored_channel_ids]
+
+    LoggingUpdate:
+      type: object
+      properties:
+        webhook_url: { type: string }
+        enabled: { type: boolean }
+        disabled_events:
+          type: array
+          items: { $ref: "#/components/schemas/LogEvent" }
+          description: Replaces the disabled set. Omit to keep it.
+        ignored_channel_ids:
+          type: array
+          items: { type: string }
+          maxItems: 50
+          description: |
+            Replaces the ignored channels. Omit to keep them. Newly added ids
+            must be channels in the guild (threads are covered by their
+            parent channel).
       required: [webhook_url, enabled]
 
     Thresholds:
@@ -1325,7 +1504,8 @@ components:
         autoroles:
           type: array
           items: { type: string, description: Role id snowflake (string) }
-          maxItems: 25
+          maxItems: 50
+          description: At most 25, or 50 when the guild is powered.
         sticky_enabled: { type: boolean }
       required: [autoroles, sticky_enabled]
 
@@ -1442,7 +1622,7 @@ components:
       type: object
       description: A role granted when a member reaches `level`.
       properties:
-        level: { type: integer, minimum: 1 }
+        level: { type: integer, minimum: 1, maximum: 1000 }
         role_id: { type: string, description: Role id snowflake (string). }
       required: [level, role_id]
 
@@ -1452,7 +1632,8 @@ components:
         rewards:
           type: array
           items: { $ref: "#/components/schemas/Reward" }
-          maxItems: 50
+          maxItems: 150
+          description: At most 50, or 150 when the guild is powered.
       required: [rewards]
 
     LeaderboardEntry:
@@ -1481,7 +1662,7 @@ components:
         channel_id:
           type: [string, "null"]
           description: Where starred messages are mirrored. Required to enable.
-        threshold: { type: integer, minimum: 1, description: Reactions needed to post. }
+        threshold: { type: integer, minimum: 1, maximum: 50, description: Reactions needed to post. }
         emoji:
           type: string
           maxLength: 64
@@ -1534,9 +1715,9 @@ components:
           type: [string, "null"]
         anti_invite: { type: boolean }
         anti_link: { type: boolean }
-        mention_limit: { type: integer, minimum: 0 }
-        spam_msgs: { type: integer, minimum: 0 }
-        spam_secs: { type: integer, minimum: 0 }
+        mention_limit: { type: integer, minimum: 0, maximum: 50 }
+        spam_msgs: { type: integer, minimum: 0, maximum: 60 }
+        spam_secs: { type: integer, minimum: 0, maximum: 300 }
         punishment: { type: string, enum: [delete, warn, timeout, kick] }
         timeout_secs:
           type: integer
@@ -1544,9 +1725,9 @@ components:
           maximum: 2419200
           description: Timeout length when `punishment` is `timeout` (60s to 28d).
         raid_enabled: { type: boolean }
-        raid_joins: { type: integer, minimum: 0 }
-        raid_secs: { type: integer, minimum: 0 }
-        min_account_age_days: { type: integer, minimum: 0 }
+        raid_joins: { type: integer, minimum: 0, maximum: 100 }
+        raid_secs: { type: integer, minimum: 0, maximum: 600 }
+        min_account_age_days: { type: integer, minimum: 0, maximum: 365 }
         raid_action: { type: string, enum: [alert, kick] }
       required:
         [
@@ -1628,6 +1809,90 @@ components:
           description: Full up-next length, which may exceed `queue`.
       required:
         [available, connected, playing, paused, volume, position_ms, queue, queue_length]
+
+    Tier:
+      type: string
+      enum: [none, basic, pro, max]
+      description: Server tokens per month - none 0, basic 1, pro 3, max 5.
+
+    Limits:
+      type: object
+      properties:
+        prefixes: { type: integer }
+        autoroles: { type: integer }
+        level_rewards: { type: integer }
+        tags: { type: integer }
+        music_queue: { type: integer }
+      required: [prefixes, autoroles, level_rewards, tags, music_queue]
+
+    GuildPremium:
+      type: object
+      properties:
+        active:
+          type: boolean
+          description: Premium applies now (before `premium_until`, or within the grace period).
+        in_grace: { type: boolean, description: Past `premium_until` but still within the grace period. }
+        premium_until:
+          type: [integer, "null"]
+          description: Unix seconds; null if the guild was never powered. May be in the past.
+        grace_ends_at:
+          type: [integer, "null"]
+          description: Unix seconds when premium actually stops (`premium_until` + 1 day).
+        limits: { $ref: "#/components/schemas/Limits" }
+        free_limits: { $ref: "#/components/schemas/Limits" }
+        premium_limits: { $ref: "#/components/schemas/Limits" }
+      required:
+        [active, in_grace, premium_until, grace_ends_at, limits, free_limits, premium_limits]
+
+    BoostedGuild:
+      type: object
+      properties:
+        guild_id: { type: string }
+        premium_until: { type: integer, description: Unix seconds. }
+      required: [guild_id, premium_until]
+
+    Me:
+      type: object
+      properties:
+        tier:
+          $ref: "#/components/schemas/Tier"
+          description: Effective tier, the higher of the key-redeemed and billing tiers.
+        tier_expires_at:
+          type: [integer, "null"]
+          description: Unix seconds when the effective tier ends; null for no tier or a permanent one.
+        tokens: { type: integer, description: Unspent server tokens. }
+        token_cap: { type: integer, description: Monthly grant and refill cap for the tier. }
+        next_refill_at:
+          type: [integer, "null"]
+          description: Unix seconds of the next refill; null without a tier.
+        stripe_customer_id: { type: [string, "null"] }
+        boosted_guilds:
+          type: array
+          items: { $ref: "#/components/schemas/BoostedGuild" }
+      required:
+        [tier, tier_expires_at, tokens, token_cap, next_refill_at, stripe_customer_id, boosted_guilds]
+
+    BillingUpdate:
+      type: object
+      properties:
+        tier: { $ref: "#/components/schemas/Tier" }
+        expires_at:
+          type: [integer, "null"]
+          description: |
+            Unix seconds when the billing tier ends (e.g. the subscription's
+            current period end). Required for a paid tier; must be positive and
+            at most 10 years ahead.
+        stripe_customer_id:
+          type: [string, "null"]
+          maxLength: 255
+          description: Omit or null to keep the stored customer id.
+        as_of:
+          type: integer
+          description: |
+            Unix seconds when billing produced this state, e.g. the Stripe
+            event's `created`. Updates older than the last applied one are
+            ignored. Must not be more than an hour in the future.
+      required: [tier, expires_at, as_of]
 
 # Bearer + actor id are required on every operation except those that set
 # `security: []` (the public endpoints).

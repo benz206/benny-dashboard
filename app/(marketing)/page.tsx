@@ -25,6 +25,9 @@ import { botInviteUrl } from "@/lib/guilds";
 import { SignInButton } from "@/components/auth/auth-buttons";
 import { buttonVariants } from "@/components/ui/button";
 import { DiscordPreview } from "@/components/discord/discord-preview";
+import { DemoScene } from "@/components/discord/demo-scene";
+import { DEMOS } from "@/components/discord/demos";
+import { WELCOME_DEFAULT } from "@/lib/templates";
 
 type Feature = { icon: LucideIcon; name: string; blurb: string };
 type FeatureGroup = { eyebrow: string; title: string; blurb: string; items: Feature[] };
@@ -163,14 +166,6 @@ const STEPS = [
   { title: "Turn on the modules you want", note: "Changes apply right away" },
 ];
 
-const HERO_EMBED = {
-  color: 0xf38ba8,
-  title: "Server rules",
-  description:
-    "• Be decent to each other\n• Keep it on-topic\n• **Sentinel** is on, so flagged messages get removed",
-  footer: { text: "benny" },
-};
-
 export default async function LandingPage() {
   const session = await auth();
   const authed = Boolean(session?.user?.id);
@@ -191,6 +186,14 @@ export default async function LandingPage() {
         <SignInButton variant="secondary" label="Open dashboard" />
       )}
     </div>
+  );
+
+  const setUp = authed ? (
+    <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+      Set this up
+    </Link>
+  ) : (
+    <SignInButton variant="ghost" size="sm" label="Set this up" />
   );
 
   return (
@@ -214,13 +217,7 @@ export default async function LandingPage() {
               <span className="text-xs font-medium text-ink-muted">Welcome message</span>
               <span className="text-xs text-ink-faint">Live preview</span>
             </div>
-            <DiscordPreview
-              channelName="welcome"
-              content={
-                "Welcome {user.mention} to **{server}**!\nYou're member **#{server.member_count}**. Read the rules below, then say hi."
-              }
-              embed={HERO_EMBED}
-            />
+            <DiscordPreview channelName="welcome" content={WELCOME_DEFAULT.content} embed={WELCOME_DEFAULT.embed} />
           </div>
         </div>
       </section>
@@ -237,32 +234,54 @@ export default async function LandingPage() {
       </section>
 
       <div id="features" className="scroll-mt-20">
-        {FEATURE_GROUPS.map((group) => (
-          <section key={group.eyebrow} className="mx-auto max-w-6xl px-6 pb-20">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium text-signal">{group.eyebrow}</p>
-                <h2 className="mt-2 text-display font-semibold text-ink-bright">{group.title}</h2>
+        {FEATURE_GROUPS.map((group) => {
+          const demos = DEMOS.filter((d) => group.items.some((f) => f.name === d.feature));
+          return (
+            <section key={group.eyebrow} className="mx-auto max-w-6xl px-6 pb-20">
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-signal">{group.eyebrow}</p>
+                  <h2 className="mt-2 text-display font-semibold text-ink-bright">{group.title}</h2>
+                </div>
+                <p className="max-w-xs text-sm leading-relaxed text-ink-muted">{group.blurb}</p>
               </div>
-              <p className="max-w-xs text-sm leading-relaxed text-ink-muted">{group.blurb}</p>
-            </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.items.map((f) => {
-                const Icon = f.icon;
-                return (
-                  <div key={f.name} className="panel p-5">
-                    <span className="grid size-9 place-items-center rounded-lg bg-signal/12">
-                      <Icon className="size-4.5 text-signal" strokeWidth={1.75} aria-hidden />
-                    </span>
-                    <h3 className="mt-5 text-[0.9375rem] font-semibold text-ink-bright">{f.name}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{f.blurb}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+              {demos.length > 0 ? (
+                <div className="mb-3 grid gap-3 lg:grid-cols-2">
+                  {demos.map((demo) => (
+                    <div key={demo.feature} className="panel flex flex-col overflow-hidden">
+                      <DemoScene label={demo.label} channel={demo.channel} steps={demo.steps} />
+                      {demo.caption ? (
+                        <p className="border-t border-line px-4 py-2.5 font-mono text-xs break-words text-ink-faint">
+                          {demo.caption}
+                        </p>
+                      ) : null}
+                      <div className="mt-auto flex items-center justify-between gap-3 border-t border-line px-4 py-2">
+                        <span className="text-xs font-medium text-ink-muted">{demo.feature}</span>
+                        {setUp}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {group.items.map((f) => {
+                  const Icon = f.icon;
+                  return (
+                    <div key={f.name} className="panel p-5">
+                      <span className="grid size-9 place-items-center rounded-lg bg-signal/12">
+                        <Icon className="size-4.5 text-signal" strokeWidth={1.75} aria-hidden />
+                      </span>
+                      <h3 className="mt-5 text-[0.9375rem] font-semibold text-ink-bright">{f.name}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{f.blurb}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
       <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-20">

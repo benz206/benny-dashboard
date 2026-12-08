@@ -10,6 +10,8 @@ import { ChannelPicker, RoleName, RolePicker } from "@/components/dashboard/dire
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { AdvancedSection } from "@/components/dashboard/advanced-mode";
+import { LEVELS_DEFAULTS, countChanged } from "@/lib/defaults";
 import type { LevelsConfig, Reward } from "@/lib/api-schema-types";
 
 type Status = { ok: boolean; message: string } | null;
@@ -102,9 +104,15 @@ export function LevelsForm({
         </Field>
       </Panel>
 
-      <Panel
+      <AdvancedSection
         title="XP rate"
         description="Each qualifying message awards a random amount between the two bounds, at most once per cooldown window."
+        customized={countChanged(
+          { xp_min: min, xp_max: max, cooldown_secs: cd },
+          LEVELS_DEFAULTS,
+          ["xp_min", "xp_max", "cooldown_secs"],
+        )}
+        invalid={(xpError ? 1 : 0) + (cooldownError ? 1 : 0)}
         className="space-y-5 p-6"
       >
 
@@ -142,7 +150,7 @@ export function LevelsForm({
             onChange={(e) => setCooldown(e.target.value)}
           />
         </Field>
-      </Panel>
+      </AdvancedSection>
 
       {status ? <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout> : null}
 

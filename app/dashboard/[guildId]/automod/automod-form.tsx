@@ -10,7 +10,18 @@ import { ChannelPicker } from "@/components/dashboard/directory";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { cn } from "@/components/ui/cn";
+import { Choices, ConfirmReplace, type Choice } from "@/components/ui/choices";
+import { AdvancedSection } from "@/components/dashboard/advanced-mode";
+import {
+  AUTOMOD_DEFAULTS,
+  AUTOMOD_FILTER_KEYS,
+  AUTOMOD_PRESETS,
+  AUTOMOD_RAID_KEYS,
+  automodPresetOf,
+  countChanged,
+  type AutomodPreset,
+  type AutomodRules,
+} from "@/lib/defaults";
 import type { AutomodConfig } from "@/lib/api-schema-types";
 
 type Status = { ok: boolean; message: string } | null;
@@ -31,6 +42,14 @@ const RAID_ACTIONS: readonly Choice<RaidAction>[] = [
   { value: "kick", label: "Kick", hint: "Remove members caught in the wave." },
 ];
 
+const CUSTOM_PRESET: Choice<"custom"> = {
+  value: "custom",
+  label: "Custom",
+  hint: "Your own rules. Change them in the sections below.",
+};
+
+const ALL_KEYS = [...AUTOMOD_FILTER_KEYS, ...AUTOMOD_RAID_KEYS];
+
 const MIN_TIMEOUT_SECS = 60;
 const MAX_TIMEOUT_SECS = 28 * 24 * 60 * 60;
 
@@ -49,6 +68,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
   const [raidSecs, setRaidSecs] = useState(String(initial.raid_secs));
   const [minAge, setMinAge] = useState(String(initial.min_account_age_days));
   const [raidAction, setRaidAction] = useState<RaidAction>(initial.raid_action);
+  const [confirming, setConfirming] = useState<(typeof AUTOMOD_PRESETS)[number] | null>(null);
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
@@ -63,14 +83,55 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
   const timeout = Number(timeoutSecs);
 
   const logError = logChannel.trim() && !isSnowflake(logChannel) ? "Must be a channel id." : null;
-  const numberError = Object.values(numbers).some((n) => !Number.isInteger(n) || n < 0)
-    ? "Every limit must be a whole number, zero or more. Zero disables that filter."
-    : null;
   const timeoutError =
     !Number.isInteger(timeout) || timeout < MIN_TIMEOUT_SECS || timeout > MAX_TIMEOUT_SECS
       ? "Between 60 seconds and 28 days."
       : null;
-  const blocked = Boolean(logError || numberError || timeoutError);
+  const blocked = Boolean(logError || timeoutError || Object.values(numbers).some(isBadLimit));
+  const filtersInvalid =
+    [numbers.mention_limit, numbers.spam_msgs, numbers.spam_secs].filter(isBadLimit).length +
+    (timeoutError ? 1 : 0);
+  const raidInvalid = [numbers.raid_joins, numbers.raid_secs, numbers.min_account_age_days].filter(
+    isBadLimit,
+  ).length;
+
+  const rules: AutomodRules = {
+    anti_invite: antiInvite,
+    anti_link: antiLink,
+    punishment,
+    timeout_secs: timeout,
+    raid_enabled: raidEnabled,
+    raid_action: raidAction,
+    ...numbers,
+  };
+  const preset = automodPresetOf(rules);
+  const baseline = preset?.rules ?? AUTOMOD_DEFAULTS;
+  const presetOptions: Choice<AutomodPreset | "custom">[] = preset
+    ? AUTOMOD_PRESETS
+    : [...AUTOMOD_PRESETS, CUSTOM_PRESET];
+
+  function applyRules(next: AutomodRules) {
+    setAntiInvite(next.anti_invite);
+    setAntiLink(next.anti_link);
+    setMentionLimit(String(next.mention_limit));
+    setSpamMsgs(String(next.spam_msgs));
+    setSpamSecs(String(next.spam_secs));
+    setPunishment(next.punishment);
+    setTimeoutSecs(String(next.timeout_secs));
+    setRaidEnabled(next.raid_enabled);
+    setRaidJoins(String(next.raid_joins));
+    setRaidSecs(String(next.raid_secs));
+    setMinAge(String(next.min_account_age_days));
+    setRaidAction(next.raid_action);
+    setConfirming(null);
+  }
+
+  function pickPreset(value: AutomodPreset | "custom") {
+    const target = AUTOMOD_PRESETS.find((p) => p.value === value);
+    if (!target) return;
+    if (preset) applyRules(target.rules);
+    else setConfirming(target);
+  }
 
   function save() {
     setStatus(null);
@@ -78,13 +139,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
       const res = await saveAutomod(guildId, {
         enabled,
         log_channel_id: logChannel.trim() || null,
-        anti_invite: antiInvite,
-        anti_link: antiLink,
-        punishment,
-        timeout_secs: timeout,
-        raid_enabled: raidEnabled,
-        raid_action: raidAction,
-        ...numbers,
+        ...rules,
       });
       if (res.ok) {
         setStatus({ ok: true, message: "Automod settings saved." });
@@ -119,11 +174,26 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
             onChange={setLogChannel}
           />
         </Field>
+
+        <Field group label="Preset" hint="A starting point for every filter and anti-raid setting.">
+          <Choices value={preset?.value ?? "custom"} onChange={pickPreset} options={presetOptions} />
+        </Field>
+
+        {confirming ? (
+          <ConfirmReplace
+            count={countChanged(rules, confirming.rules, ALL_KEYS)}
+            label={confirming.label}
+            onConfirm={() => applyRules(confirming.rules)}
+            onCancel={() => setConfirming(null)}
+          />
+        ) : null}
       </Panel>
 
-      <Panel
+      <AdvancedSection
         title="Message filters"
         description="Set a numeric limit to zero to turn that filter off entirely."
+        customized={countChanged(rules, baseline, AUTOMOD_FILTER_KEYS)}
+        invalid={filtersInvalid}
         className="space-y-6 p-6"
       >
 
@@ -140,7 +210,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         <Field
           label="Mention limit"
           hint="Mentions in a single message before it trips the filter."
-          error={numberError ?? undefined}
+          error={limitError(numbers.mention_limit)}
         >
           <Input
             type="number"
@@ -151,7 +221,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Spam: messages" hint="Messages…">
+          <Field label="Spam: messages" hint="Messages…" error={limitError(numbers.spam_msgs)}>
             <Input
               type="number"
               min={0}
@@ -159,7 +229,11 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
               onChange={(e) => setSpamMsgs(e.target.value)}
             />
           </Field>
-          <Field label="Spam: window (seconds)" hint="…within this many seconds.">
+          <Field
+            label="Spam: window (seconds)"
+            hint="…within this many seconds."
+            error={limitError(numbers.spam_secs)}
+          >
             <Input
               type="number"
               min={0}
@@ -187,9 +261,14 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
             disabled={punishment !== "timeout"}
           />
         </Field>
-      </Panel>
+      </AdvancedSection>
 
-      <Panel title="Anti-raid" className="space-y-6 p-6">
+      <AdvancedSection
+        title="Anti-raid"
+        customized={countChanged(rules, baseline, AUTOMOD_RAID_KEYS)}
+        invalid={raidInvalid}
+        className="space-y-6 p-6"
+      >
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-sm font-semibold text-ink">Anti-raid</span>
@@ -201,7 +280,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Joins" hint="Joins…">
+          <Field label="Joins" hint="Joins…" error={limitError(numbers.raid_joins)}>
             <Input
               type="number"
               min={0}
@@ -209,7 +288,11 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
               onChange={(e) => setRaidJoins(e.target.value)}
             />
           </Field>
-          <Field label="Window (seconds)" hint="…within this many seconds.">
+          <Field
+            label="Window (seconds)"
+            hint="…within this many seconds."
+            error={limitError(numbers.raid_secs)}
+          >
             <Input
               type="number"
               min={0}
@@ -221,7 +304,8 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
 
         <Field
           label="Minimum account age (days)"
-          hint="Flag accounts younger than this when a raid is detected. Zero ignores account age."
+          hint="Checked on every join while anti-raid is on. Younger accounts get the raid action. Zero ignores account age."
+          error={limitError(numbers.min_account_age_days)}
         >
           <Input type="number" min={0} value={minAge} onChange={(e) => setMinAge(e.target.value)} />
         </Field>
@@ -229,7 +313,7 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
         <Field group label="Raid action" hint="What happens to members caught in a detected raid.">
           <Choices value={raidAction} onChange={setRaidAction} options={RAID_ACTIONS} />
         </Field>
-      </Panel>
+      </AdvancedSection>
 
       {status ? <Callout tone={status.ok ? "success" : "danger"}>{status.message}</Callout> : null}
 
@@ -246,40 +330,10 @@ export function AutomodForm({ guildId, initial }: { guildId: string; initial: Au
   );
 }
 
-type Choice<T extends string> = { value: T; label: string; hint: string };
+function isBadLimit(n: number) {
+  return !Number.isInteger(n) || n < 0;
+}
 
-/** A radio group rendered as a row of selectable cards. */
-function Choices<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T;
-  onChange: (next: T) => void;
-  options: readonly Choice<T>[];
-}) {
-  return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {options.map((option) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "rounded-sm border px-3 py-2.5 text-left transition-colors",
-              active
-                ? "border-signal/50 signal-wash text-ink-bright"
-                : "border-line text-ink-muted hover:border-line-strong hover:bg-surface-2",
-            )}
-          >
-            <span className="block text-sm font-semibold">{option.label}</span>
-            <span className="mt-0.5 block text-[0.75rem] text-ink-faint">{option.hint}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
+function limitError(n: number) {
+  return isBadLimit(n) ? "A whole number, zero or more." : undefined;
 }

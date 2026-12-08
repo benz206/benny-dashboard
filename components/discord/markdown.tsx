@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  */
 
 /** Sample values substituted for placeholders so the preview reads like a real post. */
-const SAMPLE = {
+export const SAMPLE = {
   memberName: "NewMember",
   serverName: "Aurora Collective",
   memberCount: "1,248",
@@ -60,7 +60,7 @@ function renderPlaceholder(raw: string): ReactNode {
     return <Mention key={key()}>@{SAMPLE.memberName}</Mention>;
   if (["channel", "channel.mention"].includes(k))
     return <Mention key={key()}>#{SAMPLE.channel}</Mention>;
-  if (["server.membercount", "membercount", "member_count", "server.members", "count"].includes(k))
+  if (["server.member_count", "server.membercount", "membercount", "member_count", "server.members", "count"].includes(k))
     return <span key={key()}>{SAMPLE.memberCount}</span>;
   if (["user.name", "username", "user.tag", "member.name", "user.displayname", "user.display"].includes(k))
     return <span key={key()}>{SAMPLE.memberName}</span>;
@@ -195,9 +195,9 @@ export function renderMarkdown(text: string): ReactNode {
     }
 
     // Blockquote (one or more consecutive `> ` lines)
-    if (/^>\s?/.test(line)) {
+    if (/^> /.test(line)) {
       const quote: string[] = [];
-      while (i < lines.length && /^>\s?/.test(lines[i])) quote.push(lines[i++].replace(/^>\s?/, ""));
+      while (i < lines.length && /^> /.test(lines[i])) quote.push(lines[i++].replace(/^> /, ""));
       blocks.push(
         <blockquote
           key={key()}
@@ -247,7 +247,7 @@ export function renderMarkdown(text: string): ReactNode {
     const para: string[] = [];
     while (
       i < lines.length &&
-      !/^>\s?/.test(lines[i]) &&
+      !/^> /.test(lines[i]) &&
       !/^(#{1,3})\s+/.test(lines[i]) &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
       !lines[i].trimStart().startsWith("```")

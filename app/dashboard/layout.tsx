@@ -1,6 +1,8 @@
 import { requireSession } from "@/lib/guards";
 import { api } from "@/lib/api";
+import { getAdvancedMode } from "@/lib/preferences";
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { AdvancedModeProvider } from "@/components/dashboard/advanced-mode";
 
 export default async function DashboardLayout({
   children,
@@ -19,14 +21,18 @@ export default async function DashboardLayout({
     .filter((g) => !botGuildIds || botGuildIds.has(g.id))
     .map(({ id, name, icon, owner }) => ({ id, name, icon, owner }));
 
+  const advanced = await getAdvancedMode();
+
   return (
-    <div className="min-h-full lg:flex">
-      <Sidebar guilds={guilds} user={{ name, avatar }} />
-      <main className="min-w-0 flex-1">
-        <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-          {children}
-        </div>
-      </main>
-    </div>
+    <AdvancedModeProvider advanced={advanced}>
+      <div className="min-h-full lg:flex">
+        <Sidebar guilds={guilds} user={{ name, avatar }} />
+        <main className="min-w-0 flex-1">
+          <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+            {children}
+          </div>
+        </main>
+      </div>
+    </AdvancedModeProvider>
   );
 }

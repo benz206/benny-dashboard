@@ -8,11 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Td, Tr } from "@/components/ui/table";
+import { useAdvancedMode } from "@/components/dashboard/advanced-mode";
 import type { LeaderboardEntry } from "@/lib/api-schema-types";
 
 export function ResetAllButton({ guildId }: { guildId: string }) {
+  const { advanced } = useAdvancedMode();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  if (!advanced) return null;
   return (
     <span className="inline-flex items-center gap-2">
       {error ? <span className="text-xs text-danger">{error}</span> : null}
@@ -35,6 +38,7 @@ export function ResetAllButton({ guildId }: { guildId: string }) {
 }
 
 export function LeaderboardRow({ guildId, entry }: { guildId: string; entry: LeaderboardEntry }) {
+  const { advanced } = useAdvancedMode();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -74,7 +78,7 @@ export function LeaderboardRow({ guildId, entry }: { guildId: string; entry: Lea
       </Td>
       <Td className="text-right tabular-nums font-medium text-ink-bright">{entry.level}</Td>
       <Td className="text-right tabular-nums text-ink-muted">
-        {draft === null ? (
+        {advanced && draft === null ? (
           <button
             type="button"
             onClick={() => setDraft(String(entry.xp))}
@@ -87,7 +91,9 @@ export function LeaderboardRow({ guildId, entry }: { guildId: string; entry: Lea
             />
             {entry.xp.toLocaleString()}
           </button>
-        ) : (
+        ) : null}
+        {!advanced ? entry.xp.toLocaleString() : null}
+        {advanced && draft !== null ? (
           <form
             className="flex items-center justify-end gap-1.5"
             onSubmit={(e) => {
@@ -111,18 +117,20 @@ export function LeaderboardRow({ guildId, entry }: { guildId: string; entry: Lea
               Save
             </Button>
           </form>
-        )}
+        ) : null}
       </Td>
       <Td className="w-0 text-right">
-        <ConfirmButton
-          size="sm"
-          variant="ghost"
-          confirmLabel="Reset?"
-          disabled={pending}
-          onConfirm={reset}
-        >
-          Reset
-        </ConfirmButton>
+        {advanced ? (
+          <ConfirmButton
+            size="sm"
+            variant="ghost"
+            confirmLabel="Reset?"
+            disabled={pending}
+            onConfirm={reset}
+          >
+            Reset
+          </ConfirmButton>
+        ) : null}
       </Td>
     </Tr>
   );

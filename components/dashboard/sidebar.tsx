@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { Check, ChevronsUpDown, Menu, Server, X } from "lucide-react";
 import type { DiscordGuild } from "@/types/next-auth";
 import { guildIconUrl, guildMonogram } from "@/lib/guilds";
 import { Logo } from "@/components/brand/logo";
-import { SignOutButton } from "@/components/auth/auth-buttons";
+import { SignOutMenuItem } from "@/components/auth/auth-buttons";
 import { GuildNav } from "@/components/dashboard/guild-nav";
+import { AdvancedModeSwitch } from "@/components/dashboard/advanced-mode";
 import { cn } from "@/components/ui/cn";
 
 type SidebarGuild = Pick<DiscordGuild, "id" | "name" | "icon" | "owner">;
@@ -32,13 +33,7 @@ export function GuildIcon({ guild, size = "md" }: { guild: SidebarGuild; size?: 
   );
 }
 
-function GuildSwitcher({
-  guilds,
-  current,
-}: {
-  guilds: SidebarGuild[];
-  current: SidebarGuild | undefined;
-}) {
+function usePopover() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -57,6 +52,18 @@ function GuildSwitcher({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  return { open, setOpen, ref };
+}
+
+function GuildSwitcher({
+  guilds,
+  current,
+}: {
+  guilds: SidebarGuild[];
+  current: SidebarGuild | undefined;
+}) {
+  const { open, setOpen, ref } = usePopover();
 
   return (
     <div ref={ref} className="relative">
@@ -123,6 +130,47 @@ function GuildSwitcher({
   );
 }
 
+function UserMenu({ user }: { user: { name: string; avatar: string | null } }) {
+  const { open, setOpen, ref } = usePopover();
+  const panelId = useId();
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left transition-colors hover:bg-surface-2"
+      >
+        {user.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatar} alt="" width={28} height={28} className="size-7 rounded-full" />
+        ) : (
+          <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs text-ink-muted">
+            {user.name.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-ink-bright">{user.name}</span>
+        <ChevronsUpDown className="size-3.5 shrink-0 text-ink-faint" aria-hidden />
+      </button>
+
+      {open ? (
+        <div
+          id={panelId}
+          role="region"
+          aria-label="Account"
+          className="absolute inset-x-0 bottom-full z-50 mb-1.5 overflow-hidden rounded-lg border border-line-strong/70 bg-surface p-1 shadow-xl shadow-black/40"
+        >
+          <AdvancedModeSwitch />
+          <div className="my-1 h-px bg-line" />
+          <SignOutMenuItem />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function Sidebar({
   guilds,
   user,
@@ -159,17 +207,8 @@ export function Sidebar({
         )}
       </div>
 
-      <div className="flex items-center gap-2.5 border-t border-line px-3 py-3">
-        {user.avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.avatar} alt="" width={28} height={28} className="size-7 rounded-full" />
-        ) : (
-          <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs text-ink-muted">
-            {user.name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
-        <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-ink-bright">{user.name}</span>
-        <SignOutButton />
+      <div className="border-t border-line px-3 py-3">
+        <UserMenu user={user} />
       </div>
     </>
   );

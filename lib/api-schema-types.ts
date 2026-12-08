@@ -18,6 +18,7 @@ export type DirectoryRole = Schemas["DirectoryRole"];
 export type PrefixesBody = Schemas["PrefixesBody"];
 export type MessageConfig = Schemas["MessageConfig"];
 export type LoggingConfig = Schemas["LoggingConfig"];
+export type LoggingUpdate = Schemas["LoggingUpdate"];
 export type SentinelConfig = Schemas["SentinelConfig"];
 export type Thresholds = Schemas["Thresholds"];
 export type DecancerConfig = Schemas["DecancerConfig"];
