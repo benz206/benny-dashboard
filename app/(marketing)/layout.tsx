@@ -57,6 +57,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
             <Link href="/commands" className={footerLink}>
               Commands
             </Link>
+            <Link href="/docs/tagscript" className={footerLink}>
+              TagScript
+            </Link>
             <Link href="/privacy" className={footerLink}>
               Privacy
             </Link>
