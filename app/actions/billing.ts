@@ -4,9 +4,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/guards";
+import { isSnowflake } from "@/lib/validation";
 import { billingConfigured, isPaidTier, priceIdFor, stripe, type PaidTier } from "@/lib/stripe";
 
-const LIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
+const LIVE_STATUSES = new Set(["active", "trialing", "past_due", "incomplete", "unpaid"]);
 
 async function appOrigin(): Promise<string> {
   const origin = (await headers()).get("origin");
@@ -27,15 +28,31 @@ async function hasLiveSubscription(customer: string): Promise<boolean> {
   return subscriptions.data.some((subscription) => LIVE_STATUSES.has(subscription.status));
 }
 
+async function customerFor(userId: string): Promise<string> {
+  const { stripe_customer_id: stored } = await api.me();
+  if (stored) return stored;
+  if (!isSnowflake(userId)) throw new Error(`Refusing to look up a Stripe customer for user id ${userId}.`);
+
+  const found = await stripe().customers.search({ query: `metadata['discord_user_id']:'${userId}'` });
+  if (found.data.length > 0) {
+    return found.data.reduce((oldest, customer) => (customer.created < oldest.created ? customer : oldest)).id;
+  }
+  const created = await stripe().customers.create(
+    { metadata: { discord_user_id: userId } },
+    { idempotencyKey: `customer:${userId}` },
+  );
+  return created.id;
+}
+
 async function checkoutUrl(userId: string, tier: PaidTier): Promise<string> {
   const origin = await appOrigin();
-  const { stripe_customer_id: customer } = await api.me();
-  if (customer && (await hasLiveSubscription(customer))) return portalUrl(customer, origin);
+  const customer = await customerFor(userId);
+  if (await hasLiveSubscription(customer)) return portalUrl(customer, origin);
 
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
-    line_items: [{ price: priceIdFor(tier), quantity: 1 }],
-    customer: customer ?? undefined,
+    line_items: [{ price: await priceIdFor(tier), quantity: 1 }],
+    customer,
     client_reference_id: userId,
     metadata: { discord_user_id: userId },
     subscription_data: { metadata: { discord_user_id: userId } },

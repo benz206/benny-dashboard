@@ -6,10 +6,10 @@ import { unstable_cache } from "next/cache";
 export const PAID_TIERS = ["basic", "pro", "max"] as const;
 export type PaidTier = (typeof PAID_TIERS)[number];
 
-const PRICE_ENV: Record<PaidTier, string> = {
-  basic: "STRIPE_PRICE_BASIC",
-  pro: "STRIPE_PRICE_PRO",
-  max: "STRIPE_PRICE_MAX",
+const LOOKUP_KEYS: Record<PaidTier, string> = {
+  basic: "benny_basic",
+  pro: "benny_pro",
+  max: "benny_max",
 };
 
 let client: Stripe | null = null;
@@ -29,38 +29,40 @@ export function isPaidTier(value: string): value is PaidTier {
   return PAID_TIERS.some((tier) => tier === value);
 }
 
-export function priceIdFor(tier: PaidTier): string {
-  const name = PRICE_ENV[tier];
-  const id = process.env[name];
-  if (!id) throw new Error(`Billing isn't configured: set ${name}.`);
-  return id;
+export function tierForPrice(price: Stripe.Price): PaidTier | null {
+  return PAID_TIERS.find((tier) => LOOKUP_KEYS[tier] === price.lookup_key) ?? null;
 }
 
-export function tierForPrice(priceId: string): PaidTier | null {
-  return PAID_TIERS.find((tier) => process.env[PRICE_ENV[tier]] === priceId) ?? null;
+export async function priceIdFor(tier: PaidTier): Promise<string> {
+  const { data } = await stripe().prices.list({ lookup_keys: [LOOKUP_KEYS[tier]], active: true, limit: 1 });
+  const [price] = data;
+  if (!price) throw new Error(`No active Stripe price has the lookup key ${LOOKUP_KEYS[tier]}.`);
+  return price.id;
 }
 
 export type TierPrice = { tier: PaidTier; amount: string; interval: string };
 
-const retrievePrice = unstable_cache(
-  async (priceId: string) => {
-    const price = await stripe().prices.retrieve(priceId);
-    if (price.unit_amount === null || !price.recurring) {
-      throw new Error(`Stripe price ${priceId} must be a recurring price with a fixed amount.`);
-    }
-    return { unitAmount: price.unit_amount, currency: price.currency, interval: price.recurring.interval };
+const listTierPrices = unstable_cache(
+  async () => {
+    const { data } = await stripe().prices.list({ lookup_keys: Object.values(LOOKUP_KEYS), active: true });
+    return PAID_TIERS.map((tier) => {
+      const price = data.find((p) => p.lookup_key === LOOKUP_KEYS[tier]);
+      if (!price) throw new Error(`No active Stripe price has the lookup key ${LOOKUP_KEYS[tier]}.`);
+      if (price.unit_amount === null || !price.recurring) {
+        throw new Error(`Stripe price ${price.id} must be a recurring price with a fixed amount.`);
+      }
+      return { tier, unitAmount: price.unit_amount, currency: price.currency, interval: price.recurring.interval };
+    });
   },
-  ["stripe-price"],
+  ["stripe-tier-prices"],
   { revalidate: 3600 },
 );
 
 export async function tierPrices(): Promise<TierPrice[]> {
-  return Promise.all(
-    PAID_TIERS.map(async (tier) => {
-      const price = await retrievePrice(priceIdFor(tier));
-      const format = new Intl.NumberFormat("en-US", { style: "currency", currency: price.currency });
-      const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-      return { tier, amount: format.format(price.unitAmount / 10 ** digits), interval: price.interval };
-    }),
-  );
+  const prices = await listTierPrices();
+  return prices.map(({ tier, unitAmount, currency, interval }) => {
+    const format = new Intl.NumberFormat("en-US", { style: "currency", currency });
+    const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
+    return { tier, amount: format.format(unitAmount / 10 ** digits), interval };
+  });
 }

@@ -1,11 +1,14 @@
 import type Stripe from "stripe";
-import { api } from "@/lib/api";
+import { api, BennyApiError } from "@/lib/api";
 import { isSnowflake } from "@/lib/validation";
 import { PAID_TIERS, billingConfigured, stripe, tierForPrice, type PaidTier } from "@/lib/stripe";
 
 const EXPIRY_BUFFER_SECS = 2 * 24 * 60 * 60;
 
-type SyncTarget = { customerId: string; userId: string | null };
+type Target =
+  | { kind: "ignore" }
+  | { kind: "invalid"; reason: string }
+  | { kind: "sync"; customerId: string; userId: string };
 type Entitlement = { tier: PaidTier; expiresAt: number };
 
 function customerIdOf(customer: string | Stripe.Customer | Stripe.DeletedCustomer | null): string | null {
@@ -13,48 +16,56 @@ function customerIdOf(customer: string | Stripe.Customer | Stripe.DeletedCustome
   return typeof customer === "string" ? customer : customer.id;
 }
 
-function syncTarget(event: Stripe.Event): SyncTarget | null {
+function syncTarget(source: string, customerId: string | null, userId: string | null | undefined): Target {
+  if (!customerId) return { kind: "invalid", reason: `${source} has no customer` };
+  if (!userId || !isSnowflake(userId)) return { kind: "invalid", reason: `${source} has no valid Discord user id` };
+  return { kind: "sync", customerId, userId };
+}
+
+function targetOf(event: Stripe.Event): Target {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object;
-      if (session.mode !== "subscription") return null;
-      const customerId = customerIdOf(session.customer);
-      if (!customerId) throw new Error(`Checkout session ${session.id} completed without a customer.`);
-      return { customerId, userId: session.client_reference_id };
+      if (session.mode !== "subscription") return { kind: "ignore" };
+      return syncTarget(`Checkout session ${session.id}`, customerIdOf(session.customer), session.client_reference_id);
     }
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted": {
       const subscription = event.data.object;
-      const customerId = customerIdOf(subscription.customer);
-      if (!customerId) throw new Error(`Subscription ${subscription.id} has no customer.`);
-      return { customerId, userId: subscription.metadata.discord_user_id ?? null };
+      return syncTarget(
+        `Subscription ${subscription.id}`,
+        customerIdOf(subscription.customer),
+        subscription.metadata.discord_user_id,
+      );
     }
     default:
-      return null;
+      return { kind: "ignore" };
   }
 }
 
-function entitlementOf(subscription: Stripe.Subscription): Entitlement | null {
-  const [item, ...extra] = subscription.items.data;
-  if (!item || extra.length > 0) {
-    throw new Error(`Subscription ${subscription.id} must have exactly one item.`);
+function paidThrough(subscription: Stripe.Subscription, item: Stripe.SubscriptionItem): number | null {
+  if (subscription.pause_collection !== null) return null;
+  if (subscription.status === "active" || subscription.status === "trialing") return item.current_period_end;
+  if (subscription.status === "past_due") return item.current_period_start;
+  return null;
+}
+
+function entitlementsOf(subscription: Stripe.Subscription): Entitlement[] {
+  const entitlements: Entitlement[] = [];
+  for (const item of subscription.items.data) {
+    const through = paidThrough(subscription, item);
+    if (through === null) continue;
+    const tier = tierForPrice(item.price);
+    if (!tier) {
+      console.warn(
+        `Subscription ${subscription.id} item ${item.id} uses price ${item.price.id}, which has no benny lookup key, so it grants no tier.`,
+      );
+      continue;
+    }
+    entitlements.push({ tier, expiresAt: through + EXPIRY_BUFFER_SECS });
   }
-  let paidThrough: number;
-  if (subscription.status === "active" || subscription.status === "trialing") {
-    paidThrough = item.current_period_end;
-  } else if (subscription.status === "past_due") {
-    paidThrough = item.current_period_start;
-  } else {
-    return null;
-  }
-  const tier = tierForPrice(item.price.id);
-  if (!tier) {
-    throw new Error(
-      `Subscription ${subscription.id} uses price ${item.price.id}, which is not STRIPE_PRICE_BASIC, STRIPE_PRICE_PRO or STRIPE_PRICE_MAX.`,
-    );
-  }
-  return { tier, expiresAt: paidThrough + EXPIRY_BUFFER_SECS };
+  return entitlements;
 }
 
 function outranks(a: Entitlement, b: Entitlement | null): boolean {
@@ -70,8 +81,9 @@ async function currentEntitlement(customerId: string, userId: string): Promise<E
   let best: Entitlement | null = null;
   for (const subscription of subscriptions.data) {
     if (subscription.metadata.discord_user_id !== userId) continue;
-    const entitlement = entitlementOf(subscription);
-    if (entitlement && outranks(entitlement, best)) best = entitlement;
+    for (const entitlement of entitlementsOf(subscription)) {
+      if (outranks(entitlement, best)) best = entitlement;
+    }
   }
   return best;
 }
@@ -89,28 +101,33 @@ export async function POST(request: Request): Promise<Response> {
   try {
     event = await stripe().webhooks.constructEventAsync(await request.text(), signature, secret);
   } catch (error) {
-    console.warn("Rejected a Stripe webhook that failed signature verification.", error);
+    const reason = error instanceof Error ? error.message : "unknown error";
+    console.warn(`Rejected a Stripe webhook that failed signature verification: ${reason}`);
     return new Response("Invalid signature.", { status: 400 });
   }
 
-  try {
-    const target = syncTarget(event);
-    if (!target) return new Response(null, { status: 204 });
-    const { customerId, userId } = target;
-    if (!userId || !isSnowflake(userId)) {
-      console.error(`Stripe event ${event.id} (${event.type}) has no valid Discord user id.`);
-      return new Response("No Discord user id on this event.", { status: 422 });
-    }
+  const target = targetOf(event);
+  if (target.kind === "ignore") return new Response(null, { status: 204 });
+  if (target.kind === "invalid") {
+    console.error(`Ignoring Stripe event ${event.id} (${event.type}): ${target.reason}.`);
+    return new Response(`Ignored: ${target.reason}.`, { status: 200 });
+  }
 
-    const entitlement = await currentEntitlement(customerId, userId);
-    await api.syncBilling(userId, {
+  try {
+    const asOf = Math.floor(Date.now() / 1000);
+    const entitlement = await currentEntitlement(target.customerId, target.userId);
+    await api.syncBilling(target.userId, {
       tier: entitlement?.tier ?? "none",
       expires_at: entitlement?.expiresAt ?? null,
-      stripe_customer_id: customerId,
-      as_of: event.created,
+      stripe_customer_id: target.customerId,
+      as_of: asOf,
     });
     return new Response(null, { status: 204 });
   } catch (error) {
+    if (error instanceof BennyApiError && (error.status === 400 || error.status === 403)) {
+      console.error(`benny refused Stripe event ${event.id} (${event.type}) for good: ${error.message}`);
+      return new Response("benny refused this update.", { status: 200 });
+    }
     console.error(`Could not sync Stripe event ${event.id} (${event.type}) to benny.`, error);
     return new Response("Billing sync failed.", { status: 500 });
   }
